@@ -89,7 +89,7 @@ build-all: css (wasm "")
     #!/usr/bin/env bash
     set -euo pipefail
     export CGO_ENABLED=0
-    for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64; do
+    for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
       os="${target%/*}"; arch="${target#*/}"
       ext=""; [ "$os" = windows ] && ext=".exe"
       echo "building $target"
