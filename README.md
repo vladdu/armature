@@ -8,6 +8,7 @@ UI, three ways to run it:
 | Web     | `just run`         | A plain `net/http` server on `:8000`                   |
 | Desktop | `just run-desktop` | A native OS WebView window                             |
 | PWA     | `just run`         | The same server; installable, with offline support     |
+| Mobile  | `just run`         | The PWA, installed to an Android or iOS home screen    |
 
 Built with [go-app v11](https://github.com/maxence-charriere/go-app),
 [glaze](https://github.com/crgimenes/glaze), Tailwind CSS v4 and `just`.
@@ -31,6 +32,8 @@ just run            # web + PWA
 just run-desktop    # native window
 just test           # the suite, once per build tag combination
 just check          # vet, test and build every target
+just static         # export to static files that need no server
+just serve-static   # serve that export, to prove it runs serverless
 just build-all      # cross-compile web and desktop for every platform
 ```
 
@@ -49,12 +52,23 @@ or `row` would collide with the next page that wants one. When a second page
 genuinely needs a helper, promote it to `internal/ui` as an exported function
 instead of copying it.
 
+## Mobile
+
+Mobile is the PWA — install it to an Android or iOS home screen and it runs
+standalone and offline. There is no native wrapper here, but the app is shaped
+so that adding one is packaging rather than a rewrite: `just static` exports it
+to files that run with no Go process at all, which is exactly what a
+[Capacitor](https://capacitorjs.com) bundle loads. See the mobile section of
+[docs/design.md](docs/design.md) for why Capacitor, what is already in place,
+and what is left to do.
+
 ## Layout
 
 ```
 cmd/
   web/       web server host    (no build tag)
   desktop/   native window host (-tags desktop)
+  static/    static-site export (no server needed)
   wasm/      the browser entry point
 internal/
   routes/    the route table

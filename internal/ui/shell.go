@@ -18,8 +18,14 @@ const ModeDesktop = "desktop"
 // Shell renders the chrome around a page: header, navigation, main content and
 // footer. activePath marks the current entry in the navigation bar.
 func Shell(activePath string, content app.UI) app.UI {
+	// The safe-area insets matter once the app is installed to a phone's home
+	// screen: go-app emits viewport-fit=cover, so the page runs under the status
+	// bar, the notch and the home indicator unless it pads itself away from
+	// them. They are zero everywhere else.
 	return app.Div().
-		Class("flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50").
+		Class("flex min-h-screen flex-col bg-slate-50 text-slate-900 "+
+			"pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] "+
+			"dark:bg-slate-950 dark:text-slate-50").
 		Body(
 			header(activePath),
 			app.Main().
@@ -31,7 +37,8 @@ func Shell(activePath string, content app.UI) app.UI {
 
 func header(activePath string) app.UI {
 	return app.Header().
-		Class("border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80").
+		Class("border-b border-slate-200 bg-white/80 pt-[env(safe-area-inset-top)] " +
+			"backdrop-blur dark:border-slate-800 dark:bg-slate-900/80").
 		Body(
 			app.Div().
 				Class("mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-6").
@@ -98,7 +105,7 @@ func exitButton() app.UI {
 
 func footer() app.UI {
 	return app.Footer().
-		Class("border-t border-slate-200 dark:border-slate-800").
+		Class("border-t border-slate-200 pb-[env(safe-area-inset-bottom)] dark:border-slate-800").
 		Body(
 			app.Div().
 				Class("mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-4 text-xs text-slate-500").

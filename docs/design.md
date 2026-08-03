@@ -131,6 +131,69 @@ page comes back running the previous build.
 `just setup` downloads both the Tailwind CLI and `watchexec` into `./bin`, so a
 clone needs nothing beyond Go and `just`.
 
+### 8. Mobile
+
+Mobile ships as the PWA. There is no native wrapper in the repo, and the point
+of this section is that adding one later should be packaging work, not a
+rewrite.
+
+**Why Capacitor, when the time comes.** Of the three ways to wrap a web app,
+Capacitor gives by far the best access to the device: camera, filesystem, push,
+biometrics, share sheet, background tasks, with a mature plugin ecosystem, and
+custom plugins are a Swift or Kotlin class plus a JS bridge — reachable from Go
+through `app.Window().Get("Capacitor")`. `gomobile bind` gives deeper Go↔native
+calls but no ecosystem, so every capability is hand-written. A bare PWA is the
+weakest, especially on iOS: no biometrics, no background work, notifications
+only once installed to the home screen.
+
+Note that glaze does not extend here. It binds WKWebView, WebKitGTK and
+WebView2 — desktop only. A mobile wrapper is new work whichever route is taken.
+
+**What makes the wrapper cheap.** A Capacitor bundle loads static files from
+`capacitor://localhost`, with no Go process on the device. So the app has to be
+able to run with no server at all, and `cmd/static` proves it does: `just
+static` runs `app.GenerateStaticWebsite` over the route table and copies the
+build outputs beside it. That directory has been loaded from a plain file
+server, with the app booting, navigating and holding state — no Go running. Keep
+that recipe working and the wrapper stays a packaging step.
+
+The invariant it protects: **page rendering must not depend on a server
+endpoint.** Today the only endpoints are `/api/quit` and `/api/build`, both
+build-tag gated and neither involved in rendering.
+
+**Known limit of the export.** Its entry point is `/`. The generated
+`counter.html` and `about.html` pre-render correctly for crawlers, but opening
+one directly leaves the client router looking at `/counter.html`, which is not
+in the table, so it renders the not-found component. Capacitor always enters at
+`/`, so this does not affect the wrapper. Static *web* hosting needs the usual
+SPA fallback — rewrite unknown paths to `index.html`.
+
+**Payload.** `app.wasm` is 11.9 MiB, which is the whole first-load cost on a
+phone. `internal/server/compress.go` gzips it down to about 3.9 MiB in flight.
+That interacts with go-app: its loader sizes the progress bar from the
+response's length, and gzip makes `Content-Length` describe the compressed
+stream, so the bar would run past 100%. The middleware republishes the real size
+in `X-Uncompressed-Content-Length` and the handler's `WasmContentLengthHeader`
+points at it. Inside a Capacitor bundle none of this matters — the assets are
+local files.
+
+**Installed-app layout.** go-app emits `viewport-fit=cover`, so a home-screen
+install runs under the status bar, the notch and the home indicator. `ui.Shell`
+pads itself out of all three with `env(safe-area-inset-*)`; those values are
+zero on desktop.
+
+**Icons.** go-app wires `apple-touch-icon` to `Icon.Maskable` unconditionally,
+so that one file serves both Android's adaptive mask and the iOS home screen.
+iOS applies no crop, so padding for Android's safe zone shrinks the icon on iOS.
+`web/icon-maskable.png` is generated at the tightest inset that still survives
+the mask: Android crops to a circle of 80% diameter, and the largest centred
+square inside it has side `0.8/√2`, giving an inset of `(1 - 0.566) / 2 ≈
+0.217`.
+
+**Not verified here.** This machine is Linux with no Android SDK, NDK or Xcode.
+Everything above was checked in a desktop browser at a phone viewport. Neither a
+real Android device nor anything iOS has been exercised.
+
 ## Tests
 
 `just test` runs the suite three times — untagged, `-tags desktop`, `-tags dev` —

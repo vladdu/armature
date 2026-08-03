@@ -56,11 +56,18 @@ func New(cfg Config) http.Handler {
 	for _, register := range extras {
 		register(mux, cfg)
 	}
-	mux.Handle("/", appHandler(cfg))
-	return mux
+	mux.Handle("/", AppHandler(cfg))
+	return compress(mux)
 }
 
-func appHandler(cfg Config) http.Handler {
+// AppHandler returns the go-app handler on its own, without the routes the
+// hosts add around it. Static export needs the bare handler.
+func AppHandler(cfg Config) *app.Handler {
+	if cfg.Mode == "" {
+		cfg.Mode = ModeWeb
+	}
+	ui.Register()
+
 	return &app.Handler{
 		Name:        "Go WebUI",
 		ShortName:   "GoWebUI",
@@ -86,5 +93,10 @@ func appHandler(cfg Config) http.Handler {
 
 		Env:     map[string]string{"MODE": cfg.Mode},
 		Version: cfg.Version,
+
+		// app.wasm is the one asset worth compressing, and compressing it hides
+		// the real size from the loader's progress bar. compress publishes the
+		// uncompressed length here instead.
+		WasmContentLengthHeader: uncompressedLengthHeader,
 	}
 }

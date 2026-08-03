@@ -74,6 +74,16 @@ web: css (wasm "")
 desktop: css (wasm "")
     CGO_ENABLED=0 go build -tags desktop -trimpath -o "{{ dist }}/go-webui-desktop" ./cmd/desktop
 
+# Export the app as static files that need no server. This is the payload a
+# Capacitor mobile wrapper would bundle, and a plain static site for any CDN.
+static out="dist/static": css (wasm "")
+    go run ./cmd/static -out "{{ out }}"
+
+# Serve the static export, to check it really runs without a Go server.
+serve-static port="8010": (static "dist/static")
+    @echo "serving dist/static on http://localhost:{{ port }} (entry point is /)"
+    cd dist/static && python3 -m http.server {{ port }} --bind 127.0.0.1
+
 # Cross-compile the web and desktop binaries for every supported platform.
 build-all: css (wasm "")
     #!/usr/bin/env bash
@@ -132,6 +142,7 @@ fmt:
 # Build every target without running anything.
 check: vet test
     go build ./...
+    go build -o /dev/null ./cmd/static
     go build -tags desktop -o /dev/null ./cmd/desktop
     GOOS=js GOARCH=wasm go build -o /dev/null ./cmd/wasm
 
