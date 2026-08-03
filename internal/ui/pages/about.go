@@ -16,15 +16,15 @@ func (a *About) Render() app.UI {
 		app.Dl().
 			Class("mt-8 max-w-2xl divide-y divide-slate-200 dark:divide-slate-800").
 			Body(
-				row("UI", "go-app v11 — declarative components compiled to WebAssembly"),
-				row("Desktop", "glaze — pure-Go WebView bindings, no CGo"),
-				row("Styling", "Tailwind CSS v4 via the standalone CLI"),
-				row("Builds", "just"),
+				aboutRow("UI", "go-app v11 — declarative components compiled to WebAssembly"),
+				aboutRow("Desktop", "glaze — pure-Go WebView bindings, no CGo"),
+				aboutRow("Styling", "Tailwind CSS v4 via the standalone CLI"),
+				aboutRow("Builds", "just"),
 			),
 	)
 }
 
-func row(term, description string) app.UI {
+func aboutRow(term, description string) app.UI {
 	return app.Div().
 		Class("flex gap-4 py-3").
 		Body(

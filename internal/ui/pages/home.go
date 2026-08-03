@@ -27,14 +27,14 @@ func (h *Home) Render() app.UI {
 		app.Div().
 			Class("mt-8 grid gap-4 sm:grid-cols-3").
 			Body(
-				card("Web", "go build ./cmd/web", "net/http on :8000. Nothing exotic."),
-				card("Desktop", "go build -tags desktop ./cmd/desktop", "glaze drives the system WebView. No CGo, no bundled engine."),
-				card("PWA", "same server", "go-app emits the manifest and a service worker for offline use."),
+				homeCard("Web", "go build ./cmd/web", "net/http on :8000. Nothing exotic."),
+				homeCard("Desktop", "go build -tags desktop ./cmd/desktop", "glaze drives the system WebView. No CGo, no bundled engine."),
+				homeCard("PWA", "same server", "go-app emits the manifest and a service worker for offline use."),
 			),
 	)
 }
 
-func card(title, code, body string) app.UI {
+func homeCard(title, code, body string) app.UI {
 	return app.Div().
 		Class("rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900").
 		Body(

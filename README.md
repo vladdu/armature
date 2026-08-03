@@ -43,6 +43,12 @@ just build-all      # cross-compile web and desktop for every platform
 That is the whole change: client routing, server routing, offline precaching and
 the nav bar all read from that table.
 
+Markup helpers private to one page are prefixed with that page's name
+(`homeCard`, `aboutRow`), because `pages` is a single package and a bare `card`
+or `row` would collide with the next page that wants one. When a second page
+genuinely needs a helper, promote it to `internal/ui` as an exported function
+instead of copying it.
+
 ## Layout
 
 ```

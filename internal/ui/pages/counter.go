@@ -27,11 +27,11 @@ func (c *Counter) Render() app.UI {
 		app.Div().
 			Class("mt-8 flex items-center gap-4").
 			Body(
-				button("-", func(ctx app.Context, e app.Event) { c.count-- }),
+				counterButton("-", func(ctx app.Context, e app.Event) { c.count-- }),
 				app.Span().
 					Class("min-w-16 text-center font-mono text-4xl tabular-nums text-slate-900 dark:text-slate-50").
 					Text(strconv.Itoa(c.count)),
-				button("+", func(ctx app.Context, e app.Event) { c.count++ }),
+				counterButton("+", func(ctx app.Context, e app.Event) { c.count++ }),
 				app.Button().
 					Class("ml-2 rounded-md px-3 py-2 text-sm text-slate-500 hover:text-slate-900 dark:hover:text-slate-100").
 					Text("Reset").
@@ -40,7 +40,7 @@ func (c *Counter) Render() app.UI {
 	)
 }
 
-func button(label string, onClick app.EventHandler) app.UI {
+func counterButton(label string, onClick app.EventHandler) app.UI {
 	return app.Button().
 		Class("h-11 w-11 rounded-md bg-indigo-600 text-xl font-medium text-white " +
 			"transition hover:bg-indigo-500 focus:outline-none focus:ring-2 " +
