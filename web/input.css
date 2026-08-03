@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Class names live in Go source, not in HTML templates. */
+@source "../cmd/**/*.go";
+@source "../internal/**/*.go";
+
+/* go-app mounts the app into the document body. */
+html,
+body {
+  height: 100%;
+}

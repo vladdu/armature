@@ -1,0 +1,4 @@
+/bin/
+/dist/
+/web/app.wasm
+/web/app.css
