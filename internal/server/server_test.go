@@ -41,6 +41,19 @@ func TestPagesAreRenderedServerSide(t *testing.T) {
 	}
 }
 
+// The counter page exists to show both kinds of state side by side. Losing
+// either row would quietly remove the only example of the pattern.
+func TestCounterPageShowsBothKindsOfState(t *testing.T) {
+	handler := New(Config{Mode: ModeWeb})
+
+	body := get(t, handler, "/counter")
+	for _, want := range []string{"In memory", "Persisted"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the counter page no longer shows the %q counter", want)
+		}
+	}
+}
+
 func TestServesTheManifest(t *testing.T) {
 	handler := New(Config{Mode: ModeWeb})
 

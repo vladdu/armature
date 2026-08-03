@@ -131,7 +131,34 @@ page comes back running the previous build.
 `just setup` downloads both the Tailwind CLI and `watchexec` into `./bin`, so a
 clone needs nothing beyond Go and `just`.
 
-### 8. Mobile
+### 8. Page state
+
+The counter page carries two counters because a page has two places to keep a
+number and the choice between them is not obvious.
+
+A field on the component is the default. It dies when the component does, and
+since every route builds a fresh component through `Route.New`, navigating away
+resets it. That is go-app's own behaviour, and matching it keeps the wrapper in
+section 2 from being a surprise.
+
+`ctx.SetState(key, v).Persist()` is the other option. The value goes to go-app's
+state store, which writes through to local storage, so it survives navigation, a
+reload, and restarting the app. `ctx.ObserveState` in `OnMount` reads the value
+back — falling back to local storage when the store is cold, which is exactly
+the state a reload leaves it in — and keeps the field current afterwards. The
+handlers write through the store rather than assigning to the field, so anything
+else observing the same key stays in step.
+
+This matters more here than on a website: the app also ships as a desktop binary
+and an installed PWA, where forgetting everything on relaunch reads as a bug.
+`.PersistWithEncryption()`, `.ExpiresIn()` and `.Broadcast()` are the other
+options on that call, the last one syncing across open tabs.
+
+Verified in a browser: the in-memory counter resets on a navigation round trip
+while the persisted one holds, and the persisted one also survives a full page
+reload with `counter/saved` present in local storage.
+
+### 9. Mobile
 
 Mobile ships as the PWA. There is no native wrapper in the repo, and the point
 of this section is that adding one later should be packaging work, not a
