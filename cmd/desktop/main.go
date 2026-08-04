@@ -54,7 +54,7 @@ func main() {
 	}()
 
 	window.SetTitle(meta.Name)
-	window.SetSize(1280, 800, glaze.HintNone)
+	window.SetSize(meta.WindowWidth, meta.WindowHeight, glaze.HintNone)
 	window.Navigate("http://" + listener.Addr().String())
 	window.Run()
 

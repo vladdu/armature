@@ -1,5 +1,5 @@
-// Package meta holds the application's identity: the name, description and
-// colours that distinguish one app from another.
+// Package meta holds the application's identity: the name, description,
+// colours and window size that distinguish one app from another.
 //
 // It is the file a new app rewrites first, and the file the template never
 // touches again, so rewriting it costs nothing at the next template merge.
@@ -31,4 +31,15 @@ const (
 
 	// ThemeColor tints the browser and OS chrome around the app.
 	ThemeColor = "#4f46e5"
+
+	// WindowWidth and WindowHeight are the desktop window's initial size, in
+	// the units the platform's WebView uses (logical pixels everywhere the
+	// backends run). Only the desktop host reads them: the web, static and
+	// wasm builds are sized by whatever is showing them.
+	//
+	// The window stays resizable, so these are a starting point rather than a
+	// constraint. An app wanting a fixed-size window changes the resize hint
+	// in cmd/desktop, which is template-owned.
+	WindowWidth  = 1280
+	WindowHeight = 800
 )

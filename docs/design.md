@@ -111,6 +111,24 @@ button. `cmd/desktop` therefore does the same three steps by hand (listen on
 yields both a clean shutdown and a working exit button. The handler passed to
 the window is byte-for-byte the one the web server uses.
 
+The initial size is `meta.WindowWidth` and `meta.WindowHeight` rather than a
+literal in `cmd/desktop`, because the size an app wants its window to open at
+is part of that app rather than part of the skeleton, and `internal/meta` is
+the file an app is already expected to rewrite. `cmd/desktop` stays
+template-owned and reads them.
+
+There is deliberately no `meta.WindowMaximized` to go with them. glaze v0.0.47
+exposes `SetSize` and a resize hint and nothing else: the `WebView` interface
+has no maximize, and `AppOptions` has no field for it. Honouring a maximized
+flag would mean driving the handle from `Window()` per platform, and it could
+not use cgo, because `just build-all` sets `CGO_ENABLED=0` and glaze is pure
+Go through purego for that reason. That is `gtk_window_maximize` through
+`dlopen` on Linux, `zoom:` on the NSWindow on macOS and `ShowWindow` with
+`SW_MAXIMIZE` on Windows: three platform-gated files of FFI in a template,
+where `just check` compiles one of the three on any given machine and CI's
+cross-compile job proves only that the other two build. The right layer for it
+is glaze. Not verified: whether upstream would take the feature.
+
 ### 6. PWA
 
 `app.Handler` generates `manifest.webmanifest`, `app-worker.js` and the offline
