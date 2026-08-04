@@ -12,7 +12,8 @@ four ways to run it:
 
 Stack: [go-app v11](https://github.com/maxence-charriere/go-app) for the
 WebAssembly UI, [glaze](https://github.com/crgimenes/glaze) for the CGo-free
-desktop WebView, Tailwind CSS v4 (standalone CLI) for styling, `just` for builds.
+desktop WebView, Tailwind CSS v4 (standalone CLI) for styling, `just` for
+builds.
 
 ## Layout
 
@@ -59,8 +60,8 @@ cmd/*  -> routes, ui, server
 ### 2. Layout helper
 
 Pages render only their own content. `ui.NewPage(route)` wraps a page component
-in `ui.Shell`, which draws the header, nav, `<main>` and footer, marks the active
-link, and sets the document title. The wrapper is applied once at route
+in `ui.Shell`, which draws the header, nav, `<main>` and footer, marks the
+active link, and sets the document title. The wrapper is applied once at route
 registration, not repeated in every page.
 
 One constraint this imposes: because every route resolves to the same `*ui.Page`
@@ -72,10 +73,11 @@ URL changes and the page does not.
 
 ### 3. Conditional exit button
 
-The host sets `app.Handler.Env["MODE"]` to `"web"` or `"desktop"`. The WASM build
-reads it with `app.Getenv("MODE")` and renders the exit button only in desktop
-mode. Clicking it POSTs to `/api/quit`, a route that is compiled into the binary
-only under the `desktop` build tag, and which calls the WebView's `Terminate`.
+The host sets `app.Handler.Env["MODE"]` to `"web"` or `"desktop"`. The WASM
+build reads it with `app.Getenv("MODE")` and renders the exit button only in
+desktop mode. Clicking it POSTs to `/api/quit`, a route compiled into the
+binary only under the `desktop` build tag, which calls the WebView's
+`Terminate`.
 
 go-app ships `Env` to the client and also mirrors it into the process
 environment, so `app.Getenv` returns the same value during the server-side
@@ -106,8 +108,8 @@ failing `go build ./...`.
 exposes no handle to the WebView, so nothing can call `Terminate` for the exit
 button. `cmd/desktop` therefore does the same three steps by hand (listen on
 `127.0.0.1:0`, `glaze.New`, `Navigate`), which is about ten extra lines and
-yields both a clean shutdown and a working exit button. The handler passed to the
-window is byte-for-byte the one the web server uses.
+yields both a clean shutdown and a working exit button. The handler passed to
+the window is byte-for-byte the one the web server uses.
 
 ### 6. PWA
 
@@ -357,8 +359,8 @@ and permanently conflicts the import block of every file that uses it.
 author, background and theme colour. Before it existed those values were spread
 across `server.AppHandler`, `ui.AppName`, the desktop window title and a log
 line, so naming an app meant editing four template-owned files. Now it means
-editing one file the template will never touch again, plus the `name` variable in
-the Justfile.
+editing one file the template will never touch again, plus the `name` variable
+in the Justfile.
 
 Icon *paths* deliberately stayed in `server.AppHandler`: an app replaces the PNG
 files, not their names.
@@ -580,8 +582,9 @@ All of the following were run against this code, not assumed:
 - Version: a `just web` binary serves `app-worker.js` with
   `cacheName = "app-" + "<commit>-dirty"`, matching `git rev-parse HEAD` against
   a dirty tree, and `go version -m` shows where that came from.
-- Shutdown: SIGTERM sent to that binary partway through a rate-limited download
-  of `app.wasm` let all 12,440,988 bytes arrive, exited 0, and released the port.
+- Shutdown: SIGTERM sent to that binary partway through a rate-limited
+  download of `app.wasm` let all 12,440,988 bytes arrive, exited 0, and
+  released the port.
 - Headers, in a browser rather than only in tests: under the release policy the
   app boots, routes client-side, and the persisted counter increments, with zero
   console errors and no CSP violations.

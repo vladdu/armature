@@ -11,6 +11,13 @@ import (
 
 // ModeDesktop is the value of the MODE environment variable when the app is
 // hosted in a native window. The host sets it through app.Handler.Env.
+//
+// This deliberately duplicates server.ModeDesktop rather than importing it.
+// The import direction is server -> ui, so taking the constant from there
+// would close a cycle, and ui is also compiled into the WASM client, which has
+// no reason to carry the server package at all. The pair is covered by
+// TestShellAgreesWithServerOnDesktopMode in internal/server, which is where
+// both packages can be seen at once.
 const ModeDesktop = "desktop"
 
 // Shell renders the chrome around a page: header, navigation, main content and

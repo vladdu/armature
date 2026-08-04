@@ -43,14 +43,15 @@ Then:
 
    `status.go` is worth reading before deleting it. It is the worked example of
    calling an endpoint without breaking the static export, and the first real
-   page that fetches something should copy its shape. `internal/server/status.go`
-   and `internal/api` go with it if you drop the endpoint too.
+   page that fetches something should copy its shape.
+   `internal/server/status.go` and `internal/api` go with it if you drop the
+   endpoint too.
 5. Rewrite `README.md` for the app. Leave `docs/design.md` and this file alone;
    they describe the template, and the template will keep updating them.
 6. Replace `LICENSE` with the app's own terms, or delete it. The template's
    MIT-0 asks nothing of you; see below.
-7. Add the app's own conventions under the **App-specific** heading at the end of
-   `AGENTS.md`, and leave the rest of that file to the template.
+7. Add the app's own conventions under the **App-specific** heading at the end
+   of `AGENTS.md`, and leave the rest of that file to the template.
 
 The module path stays `webui` in every app. It is never published and never
 imported by anything outside its own repo, so renaming it buys nothing and costs
@@ -121,12 +122,13 @@ in an app". Its `assets` list names the files copied into the static export,
 and the icons in that list belong to the app. Adding an icon means adding a
 line there. Keep the edit to that one slice and a merge stays trivial.
 
-Two things follow from `LICENSE` being optional, both already handled: `just
-release` copies it into each archive only if it is present, and the template's
-own MIT-0 asks nothing of you, so deleting it costs you nothing. See below.
-
 Conflicts in `Table` are small and obvious to resolve, which is the most that
 can be asked of a file both sides legitimately write to.
+
+`LICENSE` being optional is handled rather than merely allowed: `just release`
+copies it into each archive only when it is there, so deleting it does not
+break the release path two months later. The licence section below says why
+deleting it costs you nothing.
 
 ## Merging template updates into an app
 
@@ -146,9 +148,9 @@ release build does not carry the dev build's `'unsafe-eval'`, and that `just
 static` exports every route with its shell and its assets.
 
 None of those name a page, so they keep meaning something after you have
-deleted the demo pages and written your own. A merge that passes it
-has not broken the skeleton. A merge that fails it tells you exactly which
-invariant the app drifted away from.
+deleted the demo pages and written your own. A merge that passes has not broken
+the skeleton. A merge that fails tells you exactly which invariant the app
+drifted away from.
 
 Do this often. Merging six months of template changes at once is a different
 job from merging one.
@@ -202,8 +204,8 @@ app once the repo exists:
   person is committing.
 
 The actions are pinned to major tags, which is the usual trade of convenience
-against reproducibility. Pin them to commit SHAs instead if you want the stricter
-supply-chain posture.
+against reproducibility. Pin them to commit SHAs instead if you want the
+stricter supply-chain posture.
 
 `.github/dependabot.yml` raises weekly pull requests for `go.mod` and for the
 actions, grouped so one bump is one pull request and one `just check`. The four
@@ -229,9 +231,10 @@ wanted.
 
 ## Later
 
-- **Extracting a library.** If `internal/server` and `internal/ui` start changing
-  often enough that merging them is a chore, publish them as a real Go module
-  and let apps take versions of them with `go get`. Do not do this pre-emptively:
+- **Extracting a library.** If `internal/server` and `internal/ui` start
+  changing often enough that merging them is a chore, publish them as a real Go
+  module and let apps take versions of them with `go get`. Do not do this
+  pre-emptively:
   most of what this template is worth (the Justfile, the build tags, the dev
   reload loop, the Tailwind pipeline, the icon geometry) cannot live in a Go
   module, so the merge path is needed either way.

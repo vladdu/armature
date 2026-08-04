@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"webui/internal/routes"
+	"webui/internal/ui"
 )
 
 func TestServesEveryRouteInTheTable(t *testing.T) {
@@ -107,6 +108,21 @@ func TestExitButtonFollowsMode(t *testing.T) {
 				t.Errorf("app.js does not report MODE as %q", test.mode)
 			}
 		})
+	}
+}
+
+// ui declares its own ModeDesktop because importing this package would close a
+// cycle, and because ui is compiled into the WASM client, which has no business
+// carrying the server. Two constants that must be equal and cannot see each
+// other are exactly the pair worth pinning down, and this package imports both.
+//
+// Drifting them is silent: the exit button simply stops rendering in the
+// desktop build, and the only endpoint it calls is one a web build does not
+// have, so nothing errors.
+func TestShellAgreesWithServerOnDesktopMode(t *testing.T) {
+	if ui.ModeDesktop != ModeDesktop {
+		t.Errorf("ui.ModeDesktop = %q, server.ModeDesktop = %q; the exit button would never render",
+			ui.ModeDesktop, ModeDesktop)
 	}
 }
 

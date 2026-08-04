@@ -330,6 +330,25 @@ fmt-check:
       exit 1
     fi
 
+    # Prose wraps at 80 columns, also per AGENTS.md. This was a rule nobody
+    # checked, and a dozen lines had drifted past it, which is what a rule
+    # nobody checks does.
+    #
+    # Three exemptions, because they cannot be wrapped rather than because
+    # nobody felt like it: fenced code blocks, table rows, and lines carrying a
+    # URL. A long URL has no break point, so wrapping it would only break the
+    # link.
+    long="$(git ls-files -z '*.md' | xargs -0 awk '
+      /^```/ { fenced = !fenced; next }
+      fenced || /^\|/ || /https?:\/\// { next }
+      length($0) > 80 { printf "%s:%d: %d columns\n", FILENAME, FNR, length($0) }
+    ' || true)"
+    if [ -n "${long}" ]; then
+      echo "prose past 80 columns; rewrap the paragraph:" >&2
+      echo "${long}" >&2
+      exit 1
+    fi
+
 # Build every target without running anything.
 #
 # `css` is in here because web/input.css is app-owned and the Go build says

@@ -93,13 +93,13 @@ cannot fail is worse than none, because it is credited as coverage.
 
 ## Recording decisions
 
-`docs/design.md` holds numbered decisions and the reasoning behind them. The code
-can be re-derived; the reasons cannot. When you make a real choice, especially
-one where the obvious approach was wrong, add it there, including what was
-measured and what was not verified.
+`docs/design.md` holds numbered decisions and the reasoning behind them. The
+code can be re-derived; the reasons cannot. When you make a real choice,
+especially one where the obvious approach was wrong, add it there, including
+what was measured and what was not verified.
 
-Claims about verification in that file are meant to be literally true. Do not add
-one you have not run.
+Claims about verification in that file are meant to be literally true. Do not
+add one you have not run.
 
 ## Fetching from the server
 
@@ -119,7 +119,10 @@ contains none, so the rule is checkable rather than a matter of taste, and
 `just fmt-check` does check it across every tracked file. Emoji are not
 enforced, only reviewed.
 
-Prose wraps at 80 columns. When you edit a sentence, rewrap the paragraph.
+Prose wraps at 80 columns in Markdown, and `just fmt-check` checks that too.
+When you edit a sentence, rewrap the paragraph rather than letting one line run
+long. Fenced code blocks, table rows and lines carrying a URL are exempt,
+because none of the three can be wrapped without breaking it.
 
 ## Do not
 
