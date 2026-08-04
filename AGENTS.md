@@ -79,9 +79,9 @@ a time; see `.vscode/settings.json`.
 ## Verifying work
 
 `just check` covers formatting, golangci-lint, `go vet`, the test suite under
-all three build-tag combinations, and every build target. It is the contract a
-template merge is judged against, and CI runs exactly it. Do not report work as
-done without it.
+all three build-tag combinations, the Tailwind bundle, and every build target.
+It is the contract a template merge is judged against, and CI runs exactly it.
+Do not report work as done without it.
 
 `just test` alone runs the suite three times, because tag-gated code only exists
 in its own build. A test that passes untagged may not compile under `-tags

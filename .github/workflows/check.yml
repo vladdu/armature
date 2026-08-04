@@ -30,8 +30,9 @@ jobs:
 
       - uses: extractions/setup-just@v4
 
-      # `check` runs golangci-lint, so it needs ./bin. It still builds no CSS
-      # and no wasm artifact, so the Tailwind CLI is never fetched here.
+      # `check` runs golangci-lint and compiles the Tailwind bundle, so it
+      # needs both tools in ./bin. Cache them rather than fetching them on
+      # every run.
       - uses: actions/cache@v6
         with:
           path: bin

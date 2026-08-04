@@ -110,12 +110,16 @@ just check
 ```
 
 `just check` is the contract. It checks formatting, runs golangci-lint and
-`go vet` and the test suite under all three build-tag combinations, and builds
-all four targets, and the tests cover the template's own invariants: that every
-route in the table is served, that the exit button follows `MODE`, that
-`/api/quit` exists only in desktop builds, that `Page.Path` stays exported,
-that a release build does not carry the dev build's `'unsafe-eval'`, and that
-the status page renders without its endpoint answering. A merge that passes it
+`go vet` and the test suite under all three build-tag combinations, compiles the
+Tailwind bundle, and builds all four targets, and the tests cover the template's
+own invariants: that every route in the table is served and pre-rendered, that
+the exit button follows `MODE`, that `/api/quit` and `/api/build` exist only in
+the builds that should have them, that `Page.Path` stays exported, that a
+release build does not carry the dev build's `'unsafe-eval'`, and that `just
+static` exports every route with its shell and its assets.
+
+None of those name a page, so they keep meaning something after you have
+deleted the demo pages and written your own. A merge that passes it
 has not broken the skeleton. A merge that fails it tells you exactly which
 invariant the app drifted away from.
 

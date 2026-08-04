@@ -305,7 +305,12 @@ fmt-check:
     fi
 
 # Build every target without running anything.
-check: fmt-check lint vet test
+#
+# `css` is in here because web/input.css is app-owned and the Go build says
+# nothing about it. Without this, a merge that breaks the stylesheet passes the
+# contract locally and only fails in the cross-compile job, which is the wrong
+# place to learn it.
+check: fmt-check lint vet test css
     go build ./...
     go build -o /dev/null ./cmd/static
     go build -tags desktop -o /dev/null ./cmd/desktop

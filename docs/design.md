@@ -519,9 +519,9 @@ covers, so a passing suite means something.
 All of the following were run against this code, not assumed:
 
 - `just check`: formatting, golangci-lint and vet across the three tag
-  combinations, the three test suites, and builds for the web, desktop and wasm
-  targets. `just build-all` cross-compiles all twelve release binaries. Both are
-  what CI runs; see TEMPLATE.md.
+  combinations, the three test suites, the Tailwind bundle, and builds for the
+  web, desktop and wasm targets. `just build-all` cross-compiles all twelve
+  release binaries. Both are what CI runs; see TEMPLATE.md.
 - Web: `/`, `/counter` and `/about` return 200, an unknown path returns 404,
   `/web/app.wasm` and `/web/app.css` return 200, `/manifest.webmanifest` returns
   valid JSON, and `POST /api/quit` returns 404.
