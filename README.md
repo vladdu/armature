@@ -27,7 +27,7 @@ just setup   # downloads the Tailwind CLI, watchexec and cloudflared into ./bin
 just run     # http://localhost:8000
 ```
 
-Requirements: Go 1.24+, `just`, and a system WebView for the desktop target
+Requirements: Go 1.26.5+, `just`, and a system WebView for the desktop target
 (WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux; on Debian and
 Ubuntu, `apt install libwebkit2gtk-4.1-0`).
 

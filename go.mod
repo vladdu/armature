@@ -1,5 +1,8 @@
 module webui
 
+// The patch component is not a preference. glaze declares go 1.26.5, and a
+// module cannot require less than its dependencies, so this is the real floor.
+// See the requirements note in README.md.
 go 1.26.5
 
 require (
