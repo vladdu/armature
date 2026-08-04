@@ -63,15 +63,18 @@ today, but the count is not the point and stating it only dates this paragraph.
 make it in the template and merge it down; see below.
 
 ```
-cmd/                     all four hosts
+cmd/                     all four hosts, except the asset list noted below
 internal/server/         the shared handler, compression, tag-gated routes
 internal/ui/shell.go     the chrome
 internal/ui/page.go      the route wrapper
 internal/ui/register.go
+internal/ui/page_test.go the tests for the two files above
 internal/api/api.go      the wire types; apps add their own files beside it
 Justfile                 except the name variable
 .golangci.yml            lint configuration
 .github/workflows/       CI and the release path
+.github/dependabot.yml   dependency updates
+.gitignore               build outputs and ./bin
 .vscode/settings.json    gopls build tags
 docs/design.md
 TEMPLATE.md
@@ -79,25 +82,48 @@ AGENTS.md                except its App-specific section
 CLAUDE.md                a one-line import of AGENTS.md
 ```
 
+Template-owned tests are part of this. They read `routes.Table` and name no
+page, so they keep testing the skeleton's invariants after you have replaced
+every page in the app. If one of them starts failing because it mentions
+something specific to this template, that is a template bug: report it up
+rather than editing the test locally.
+
 **App-owned.** The template ships these once and then never touches them again,
 so an app can rewrite them freely.
 
 ```
-internal/meta/meta.go    the app's identity
-internal/ui/pages/       the app's pages
-web/input.css            theme tokens
+internal/meta/meta.go            the app's identity
+internal/ui/pages/               the app's pages
+internal/ui/pages/pages_test.go  and their tests, deleted with them
+web/input.css                    theme tokens
 web/icon.svg, icon*.png
 README.md
-LICENSE                  see below
+LICENSE                          optional; see below
 ```
 
-**Shared, and the one place conflicts are expected.**
+**Shared, and the places conflicts are expected.**
 
 ```
 internal/routes/routes.go   Route, Find and Paths are the template's;
                             the body of Table is the app's
 go.mod                      the template's dependencies plus the app's
+go.sum                      generated; resolve by rerunning `go mod tidy`
+cmd/static/main.go          template-owned, but the `assets` list names the
+                            app's icons; add a line there for a new one
 ```
+
+`go.sum` is the easy one to get wrong. It is generated, so a conflict in it is
+never resolved by hand: take either side, run `go mod tidy`, and commit what
+comes out.
+
+`cmd/static/main.go` is the one exception to "do not edit template-owned files
+in an app". Its `assets` list names the files copied into the static export,
+and the icons in that list belong to the app. Adding an icon means adding a
+line there. Keep the edit to that one slice and a merge stays trivial.
+
+Two things follow from `LICENSE` being optional, both already handled: `just
+release` copies it into each archive only if it is present, and the template's
+own MIT-0 asks nothing of you, so deleting it costs you nothing. See below.
 
 Conflicts in `Table` are small and obvious to resolve, which is the most that
 can be asked of a file both sides legitimately write to.
