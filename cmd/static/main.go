@@ -25,6 +25,7 @@ var assets = []string{
 	"app.wasm",
 	"app.css",
 	"icon.png",
+	"icon.svg",
 	"icon-512.png",
 	"icon-maskable.png",
 }

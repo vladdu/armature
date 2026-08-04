@@ -21,6 +21,7 @@ cmd/
   desktop/  native window host (-tags desktop)
   wasm/     the browser/WASM entry point
 internal/
+  api/      types shared by the server and the WASM client
   meta/     the app's name, description and colours
   routes/   the route table
   ui/       layout shell + the page wrapper
@@ -241,8 +242,9 @@ server, with the app booting, navigating and holding state and no Go running.
 Keep that recipe working and the wrapper stays a packaging step.
 
 The invariant it protects: **page rendering must not depend on a server
-endpoint.** Today the only endpoints are `/api/quit` and `/api/build`, both
-build-tag gated and neither involved in rendering.
+endpoint.** The endpoints are `/api/quit` and `/api/build`, both build-tag
+gated, and `/api/status`, which is not. None of them is involved in rendering;
+section 13 covers the page that calls the last one and still draws without it.
 
 **Known limit of the export.** Its entry point is `/`. The generated
 `counter.html` and `about.html` pre-render correctly for crawlers, but opening
@@ -364,6 +366,104 @@ makes it testable: the test binds port 0 and drives the shutdown directly.
 The shutdown deliberately uses a fresh context rather than the cancelled one it
 woke up on, which would make `Shutdown` return immediately and wait for nothing.
 
+### 12. Response headers
+
+`internal/server/security.go` sets Content-Security-Policy,
+X-Content-Type-Options and Referrer-Policy on everything the web and desktop
+hosts serve.
+
+The policy can be strict because of what go-app actually emits, which was read
+off a served page rather than assumed: two external script tags, two stylesheet
+links, no inline `<script>`, no `<style>` element, no style attributes, and a
+generated `app.js` with no `eval` and no `Function` constructor. So no
+`'unsafe-inline'` is needed anywhere.
+
+`'wasm-unsafe-eval'` is required. Instantiating a WebAssembly module counts as
+evaluation, and that source exists precisely so wasm does not have to ask for
+`'unsafe-eval'`. Without it the page loads and the app never starts.
+
+One thing had to be fixed to keep the policy same-origin. go-app points the
+favicon and a manifest icon at its own SVG on `raw.githubusercontent.com`
+whenever `Icon.SVG` is unset, so an app built to work offline was fetching its
+tab icon from GitHub. `web/icon.svg` exists so it does not, and a test fails if
+the policy ever has to name a host.
+
+The dev build appends `'unsafe-eval'`, from a tag-gated `init` in the same shape
+as the `extras` registrars. `cmd/wasm/reload_dev.go` calls `eval` to drop the
+service worker before reloading, and under the release policy that fails
+silently: the build ID changes, the page never comes back on the new build, and
+nothing explains why. A `!dev` test asserts a release build does not carry the
+relaxation, because nothing about a running app would look different if it did.
+
+Deliberately absent: Strict-Transport-Security, which belongs at whatever
+terminates TLS and does nothing on the plain HTTP this serves, and
+Permissions-Policy, which depends on what an app actually uses.
+
+These are response headers, so they do not reach `just static`. A static export
+is a directory of files whose headers belong to whoever serves it, and a
+Capacitor bundle sets its own policy.
+
+### 13. Calling the server from the client
+
+`internal/ui/pages/status.go` is the worked example, and its shape is the point
+rather than its data. The invariant in section 9 is that page rendering must not
+depend on a server endpoint, and the first thing a real app adds is a call to
+one, so the template shows how to do it without breaking the static export.
+
+`Render` never waits. It draws a complete page from state already in the
+component, starting at "checking". The request happens in `OnMount` through
+`ctx.Async`, off the render path, and lands back on the UI goroutine through
+`ctx.Dispatch`. Failure is an ordinary state: in the static export the endpoint
+returns 404, and "unavailable" is the correct answer rather than an error.
+
+The endpoint itself, `GET /api/status`, is not tag-gated the way `/api/quit` and
+`/api/build` are, because a deployed server is expected to answer it. It reports
+the mode and the build version, which is why `New` now resolves the version
+fallback too: otherwise the endpoint would report an empty version while the
+service worker was keyed to the commit.
+
+`internal/api` exists to be a leaf package. The import direction runs
+`server -> ui -> routes -> pages`, so a page cannot import `internal/server` to
+reuse a type without closing a cycle. Both sides depend on `internal/api`
+instead, and the wire format has one definition.
+
+### 14. Linting
+
+`just lint` runs golangci-lint once per build tag combination, for the same
+reason the tests do, and `just check` includes it.
+
+It earned its place immediately by pointing at
+`internal/server/compress.go`, where `defer gz.Close()` ran on every request
+that reached the middleware, including the ones that decided not to compress.
+Closing a `gzip.Writer` that was never written to emits a header and footer to
+the underlying writer, so every PNG, font and video served to a client that
+accepts gzip came back with about 23 stray bytes appended. Browsers ignore
+trailing bytes after a PNG's end marker, which is why nothing ever looked wrong.
+`TestSkipsAlreadyCompressedContent` did not catch it because it only checked the
+Content-Encoding header and never the body.
+
+Worth being precise about the credit: errcheck flags an unchecked error, and the
+defect was a side effect rather than a dropped error. The linter did not
+diagnose it. It made someone read the line.
+
+The config turns on the `std-error-handling` exclusion preset, which suppresses
+unchecked `Close` and `Flush`. Without it eight idiomatic `defer
+resp.Body.Close()` lines have to be wrapped in closures, and they drown out
+everything else. The cost is real and is written down in `.golangci.yml`: that
+preset would have hidden the line above.
+
+### 15. Release artifacts
+
+`just release` cross-compiles, then packages each binary with the LICENSE and
+README into a `.tar.gz`, or a `.zip` for Windows, and writes `SHA256SUMS`. The
+archive name carries `git describe --tags --always --dirty`, which is what
+identifies a build once the file has left the release page and is sitting in a
+downloads folder.
+
+`sha256sum` is GNU coreutils and does not exist on macOS, so the recipe falls
+back to `shasum -a 256`. The checksum file names its inputs explicitly rather
+than globbing, so it cannot end up listing itself.
+
 ## Tests
 
 `just test` runs the suite three times (untagged, `-tags desktop`, `-tags dev`)
@@ -374,8 +474,12 @@ and unknown paths are not, that pages are pre-rendered with a nav bar, that the
 exit button follows `Mode`, that `/api/quit` exists only in desktop builds and
 calls `Config.Quit`, that `/api/build` exists only in dev builds, that the
 handler prefers a host-supplied version over the build's and falls back to the
-build's otherwise, and that `serve` completes a request that was already in
-flight when the signal arrived.
+build's otherwise, that `serve` completes a request that was already in flight
+when the signal arrived, that the security headers are served and survive
+compression, that the policy allows wasm instantiation and names no external
+host, that a release build does not carry the dev build's `'unsafe-eval'`, that
+`/api/status` reports the same version the service worker is keyed to, and that
+the status page pre-renders without the endpoint answering.
 
 `TestServeLetsInFlightRequestsFinishAfterCancel` waits for the listener to stop
 accepting before it releases the handler. Releasing earlier lets the response
@@ -395,9 +499,10 @@ covers, so a passing suite means something.
 
 All of the following were run against this code, not assumed:
 
-- `just check`: formatting, vet, the three test suites, and builds for the web,
-  desktop and wasm targets. `just build-all` cross-compiles all twelve release
-  binaries. Both are what CI runs; see TEMPLATE.md.
+- `just check`: formatting, golangci-lint and vet across the three tag
+  combinations, the three test suites, and builds for the web, desktop and wasm
+  targets. `just build-all` cross-compiles all twelve release binaries. Both are
+  what CI runs; see TEMPLATE.md.
 - Web: `/`, `/counter` and `/about` return 200, an unknown path returns 404,
   `/web/app.wasm` and `/web/app.css` return 200, `/manifest.webmanifest` returns
   valid JSON, and `POST /api/quit` returns 404.
@@ -414,3 +519,13 @@ All of the following were run against this code, not assumed:
   a dirty tree, and `go version -m` shows where that came from.
 - Shutdown: SIGTERM sent to that binary partway through a rate-limited download
   of `app.wasm` let all 12,440,988 bytes arrive, exited 0, and released the port.
+- Headers, in a browser rather than only in tests: under the release policy the
+  app boots, routes client-side, and the persisted counter increments, with zero
+  console errors and no CSP violations.
+- The server-call pattern, both ways: served by `cmd/web` the status page
+  reports `answered` with the commit; served from `just static` by a plain
+  Python file server with no Go process, the same page reports `unavailable` and
+  the only console entry is the expected 404 for the endpoint.
+- Release: `just release` produced twelve archives and a SHA256SUMS that
+  `sha256sum -c` verifies, the archives contain the binary plus LICENSE and
+  README, and a binary extracted from one answers `/api/status`.

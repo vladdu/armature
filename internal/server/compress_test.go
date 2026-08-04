@@ -47,6 +47,20 @@ func TestSkipsAlreadyCompressedContent(t *testing.T) {
 	}
 }
 
+// The gzip writer wraps the ResponseWriter, so closing one that was never
+// written to still emits a gzip header and footer into the response. A PNG
+// would arrive with those bytes stuck on the end of it, and checking only
+// Content-Encoding does not notice.
+func TestPassedThroughBodyIsByteForByte(t *testing.T) {
+	body := "\x89PNG not really"
+	response := roundTrip(t, serve("image/png", body), "gzip")
+
+	if got := response.Body.String(); got != body {
+		t.Errorf("body is %d bytes, want the original %d unchanged: %q",
+			response.Body.Len(), len(body), got)
+	}
+}
+
 // go-app's loader sizes its progress bar from the WASM response. Content-Length
 // describes the compressed stream once gzip is on, so the real size has to move
 // to the header the handler is configured to read.
@@ -55,7 +69,7 @@ func TestPublishesTheUncompressedLength(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/wasm")
 		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
-		io.WriteString(w, body)
+		_, _ = io.WriteString(w, body)
 	})
 
 	response := roundTrip(t, handler, "gzip")
@@ -100,7 +114,7 @@ func TestCompressibleClassification(t *testing.T) {
 func serve(contentType, body string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", contentType)
-		io.WriteString(w, body)
+		_, _ = io.WriteString(w, body)
 	})
 }
 

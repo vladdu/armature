@@ -8,6 +8,8 @@ tailwind := justfile_directory() / "bin" / "tailwindcss"
 watchexec := justfile_directory() / "bin" / "watchexec"
 watchexec_version := "2.5.1"
 cloudflared := justfile_directory() / "bin" / "cloudflared"
+golangci := justfile_directory() / "bin" / "golangci-lint"
+golangci_version := "2.12.2"
 dist := justfile_directory() / "dist"
 
 _default:
@@ -16,7 +18,7 @@ _default:
 # ---------------------------------------------------------------- setup ------
 
 # Install build dependencies into ./bin.
-setup: _tailwind _watchexec _cloudflared
+setup: _tailwind _watchexec _cloudflared _golangci
     @go mod download
 
 _tailwind:
@@ -94,6 +96,28 @@ _cloudflared:
     esac
     chmod +x "{{ cloudflared }}"
 
+_golangci:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -x "{{ golangci }}" ]; then exit 0; fi
+    case "$(uname -s)-$(uname -m)" in
+      Linux-x86_64)   target=linux-amd64  ;;
+      Linux-aarch64)  target=linux-arm64  ;;
+      Darwin-x86_64)  target=darwin-amd64 ;;
+      Darwin-arm64)   target=darwin-arm64 ;;
+      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+    esac
+    name="golangci-lint-{{ golangci_version }}-${target}"
+    mkdir -p "$(dirname "{{ golangci }}")"
+    echo "downloading ${name}"
+    tmp="$(mktemp -d)"
+    curl -fsSL -o "${tmp}/g.tar.gz" \
+      "https://github.com/golangci/golangci-lint/releases/download/v{{ golangci_version }}/${name}.tar.gz"
+    tar -xzf "${tmp}/g.tar.gz" -C "${tmp}"
+    mv "${tmp}/${name}/golangci-lint" "{{ golangci }}"
+    chmod +x "{{ golangci }}"
+    rm -rf "${tmp}"
+
 # ---------------------------------------------------------------- build ------
 
 # Compile the Tailwind bundle.
@@ -136,6 +160,53 @@ build-all: css (wasm "")
       GOOS="$os" GOARCH="$arch" go build -trimpath -tags desktop \
         -o "{{ dist }}/{{ name }}-desktop-${os}-${arch}${ext}" ./cmd/desktop
     done
+
+# Package the cross-compiled binaries with checksums, ready to attach to a
+# release.
+release: build-all
+    #!/usr/bin/env bash
+    set -euo pipefail
+    shopt -s nullglob
+
+    # Identifies the build once the file has left the release page and is
+    # sitting in somebody's downloads folder. Falls back to the commit when
+    # there are no tags yet.
+    version="$(git describe --tags --always --dirty)"
+    out="{{ dist }}/release"
+    rm -rf "${out}"
+    mkdir -p "${out}"
+
+    # sha256sum is GNU coreutils and is absent on macOS, which ships shasum.
+    if command -v sha256sum >/dev/null 2>&1; then
+      sha() { sha256sum "$@"; }
+    else
+      sha() { shasum -a 256 "$@"; }
+    fi
+
+    cd "{{ dist }}"
+    for binary in {{ name }}-web-* {{ name }}-desktop-*; do
+      [ -f "${binary}" ] || continue
+      staging="$(mktemp -d)"
+      cp "${binary}" "{{ justfile_directory() }}/LICENSE" \
+        "{{ justfile_directory() }}/README.md" "${staging}/"
+
+      # tar for unix, zip for windows, because that is what each platform can
+      # open without installing anything.
+      if [[ "${binary}" == *.exe ]]; then
+        (cd "${staging}" && zip -q "${out}/${binary%.exe}-${version}.zip" ./*)
+      else
+        tar -czf "${out}/${binary}-${version}.tar.gz" -C "${staging}" .
+      fi
+      rm -rf "${staging}"
+    done
+
+    cd "${out}"
+    # Named explicitly rather than globbing everything, so the checksum file
+    # cannot end up listing itself.
+    sha *.tar.gz *.zip > SHA256SUMS
+    echo
+    echo "release ${version}:"
+    ls -1
 
 # ------------------------------------------------------------------ run ------
 
@@ -189,6 +260,12 @@ test:
     go test -tags desktop ./...
     go test -tags dev ./...
 
+# Lint, once per build tag combination, for the same reason the tests are.
+lint: _golangci
+    "{{ golangci }}" run
+    "{{ golangci }}" run --build-tags desktop
+    "{{ golangci }}" run --build-tags dev
+
 vet:
     go vet ./...
     GOOS=js GOARCH=wasm go vet ./cmd/wasm
@@ -210,7 +287,7 @@ fmt-check:
     fi
 
 # Build every target without running anything.
-check: fmt-check vet test
+check: fmt-check lint vet test
     go build ./...
     go build -o /dev/null ./cmd/static
     go build -tags desktop -o /dev/null ./cmd/desktop

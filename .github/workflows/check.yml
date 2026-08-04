@@ -30,10 +30,16 @@ jobs:
 
       - uses: extractions/setup-just@v4
 
+      # `check` runs golangci-lint, so it needs ./bin. It still builds no CSS
+      # and no wasm artifact, so the Tailwind CLI is never fetched here.
+      - uses: actions/cache@v6
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Justfile') }}
+
       # Deliberately the whole job. CI knowing more than `just check` does is
       # how the two drift apart, and then a green run stops meaning a clean
-      # merge. A checkout needs no other tooling: `check` builds no CSS and no
-      # wasm artifact, so the Tailwind CLI is not involved.
+      # merge.
       - run: just check
 
   cross:

@@ -42,7 +42,7 @@ func TestServeLetsInFlightRequestsFinishAfterCancel(t *testing.T) {
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		close(started)
 		<-release
-		io.WriteString(w, "finished")
+		_, _ = io.WriteString(w, "finished")
 	})
 
 	listener := listen(t)
@@ -111,9 +111,11 @@ func TestServeStopsAcceptingOnceItHasReturned(t *testing.T) {
 
 	// Prove the port was live before the shutdown, so the dial failing
 	// afterwards means something.
-	if _, err := http.Get("http://" + addr + "/"); err != nil {
+	resp, err := http.Get("http://" + addr + "/")
+	if err != nil {
 		t.Fatalf("server was not serving before shutdown: %v", err)
 	}
+	resp.Body.Close()
 
 	cancel()
 	if err := <-served; err != nil {

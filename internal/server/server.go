@@ -52,6 +52,11 @@ func New(cfg Config) http.Handler {
 	if cfg.Mode == "" {
 		cfg.Mode = ModeWeb
 	}
+	// Resolved here as well as in AppHandler, so the routes registered below
+	// report the same build the service worker is versioned against.
+	if cfg.Version == "" {
+		cfg.Version = buildVersion()
+	}
 
 	// The server renders pages too, so it needs the same route registrations
 	// as the client.
@@ -62,7 +67,7 @@ func New(cfg Config) http.Handler {
 		register(mux, cfg)
 	}
 	mux.Handle("/", AppHandler(cfg))
-	return compress(mux)
+	return secure(compress(mux))
 }
 
 // AppHandler returns the go-app handler on its own, without the routes the
@@ -88,6 +93,10 @@ func AppHandler(cfg Config) *app.Handler {
 			Default:  "/web/icon.png",
 			Large:    "/web/icon-512.png",
 			Maskable: "/web/icon-maskable.png",
+			// Without this go-app points the favicon and a manifest entry at
+			// its own SVG on raw.githubusercontent.com, so an app built to run
+			// offline fetches its tab icon from GitHub.
+			SVG: "/web/icon.svg",
 		},
 		BackgroundColor: meta.BackgroundColor,
 		ThemeColor:      meta.ThemeColor,

@@ -1,0 +1,28 @@
+version: "2"
+
+linters:
+  # The standard set is errcheck, govet, ineffassign, staticcheck and unused.
+  default: standard
+  enable:
+    # This repo makes HTTP calls from the WASM client and from tests, and a
+    # leaked body is invisible until something runs long enough to notice.
+    - bodyclose
+    # errors.Is over ==, which the shutdown path in cmd/web depends on.
+    - errorlint
+    # The repo is documentation-heavy and the docs are the point of it.
+    - misspell
+
+  exclusions:
+    presets:
+      # Unchecked Close, Flush and print calls. Without this, every idiomatic
+      # `defer resp.Body.Close()` needs a closure wrapped around it, and eight
+      # such lines drowned out everything else.
+      #
+      # Be clear about what it costs. This preset would have hidden the line
+      # that led to the gzip bug in internal/server/compress.go, where an unused
+      # gzip.Writer was closed and wrote a header and footer into every
+      # passed-through response. errcheck was not really the right detector for
+      # that, since the defect was a side effect rather than a dropped error,
+      # but the flag is what made anyone read the line. A Close whose timing or
+      # side effect matters now has to be caught in review.
+      - std-error-handling

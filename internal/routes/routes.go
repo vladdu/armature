@@ -40,6 +40,12 @@ var Table = []Route{
 		New:   func() app.Composer { return &pages.Counter{} },
 	},
 	{
+		Path:  "/status",
+		Title: "Status",
+		Nav:   true,
+		New:   func() app.Composer { return &pages.Status{} },
+	},
+	{
 		Path:  "/about",
 		Title: "About",
 		Nav:   true,

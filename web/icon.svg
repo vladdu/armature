@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192" role="img" aria-label="Armature">
+  <rect width="192" height="192" rx="44" fill="#4f46e5"/>
+  <rect x="38" y="36" width="116" height="116" rx="12" fill="#f8fafc"/>
+  <path d="M38 48a12 12 0 0 1 12-12h92a12 12 0 0 1 12 12v14H38z" fill="#c7d2fe"/>
+  <circle cx="52" cy="49" r="3.5" fill="#4f46e5"/>
+  <circle cx="64" cy="49" r="3.5" fill="#4f46e5"/>
+  <circle cx="76" cy="49" r="3.5" fill="#4f46e5"/>
+</svg>

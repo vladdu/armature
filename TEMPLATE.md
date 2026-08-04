@@ -31,10 +31,15 @@ Then:
    Keep the filenames; the paths are wired into `server.AppHandler`.
    See the icon note in `docs/design.md` for why the maskable one is padded the
    way it is.
-4. Delete the demo pages: `internal/ui/pages/{home,counter,about}.go` and their
-   entries in `routes.Table`. They are documentation, not a starting point.
-   `internal/ui/page_test.go` names `pages.Counter` and `pages.About`; point it
-   at whatever replaces them.
+4. Delete the demo pages: `internal/ui/pages/{home,counter,status,about}.go`
+   and their entries in `routes.Table`. They are documentation, not a starting
+   point. `internal/ui/page_test.go` names `pages.Counter` and `pages.About`;
+   point it at whatever replaces them.
+
+   `status.go` is worth reading before deleting it. It is the worked example of
+   calling an endpoint without breaking the static export, and the first real
+   page that fetches something should copy its shape. `internal/server/status.go`
+   and `internal/api` go with it if you drop the endpoint too.
 5. Rewrite `README.md` for the app. Leave `docs/design.md` and this file alone;
    they describe the template, and the template will keep updating them.
 6. Replace `LICENSE` with the app's own terms, or delete it. The template's
@@ -57,7 +62,9 @@ internal/server/         the shared handler, compression, tag-gated routes
 internal/ui/shell.go     the chrome
 internal/ui/page.go      the route wrapper
 internal/ui/register.go
+internal/api/api.go      the wire types; apps add their own files beside it
 Justfile                 except the name variable
+.golangci.yml            lint configuration
 .github/workflows/       CI
 .vscode/settings.json    gopls build tags
 docs/design.md
@@ -73,7 +80,7 @@ so an app can rewrite them freely.
 internal/meta/meta.go    the app's identity
 internal/ui/pages/       the app's pages
 web/input.css            theme tokens
-web/icon*.png
+web/icon.svg, icon*.png
 README.md
 LICENSE                  see below
 ```
@@ -97,13 +104,15 @@ git merge template/main
 just check
 ```
 
-`just check` is the contract. It checks formatting, runs `go vet` and the test
-suite under all three build-tag combinations, and builds all four targets, and
-the tests cover the template's own invariants: that every route in the table is
-served, that the exit button follows `MODE`, that `/api/quit` exists only in
-desktop builds, that `Page.Path` stays exported. A merge that passes it has not
-broken the skeleton. A merge that fails it tells you exactly which invariant the
-app drifted away from.
+`just check` is the contract. It checks formatting, runs golangci-lint and
+`go vet` and the test suite under all three build-tag combinations, and builds
+all four targets, and the tests cover the template's own invariants: that every
+route in the table is served, that the exit button follows `MODE`, that
+`/api/quit` exists only in desktop builds, that `Page.Path` stays exported,
+that a release build does not carry the dev build's `'unsafe-eval'`, and that
+the status page renders without its endpoint answering. A merge that passes it
+has not broken the skeleton. A merge that fails it tells you exactly which
+invariant the app drifted away from.
 
 Do this often. Merging six months of template changes at once is a different
 job from merging one.

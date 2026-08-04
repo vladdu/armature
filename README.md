@@ -37,10 +37,12 @@ just run            # web + PWA
 just run-desktop    # native window
 just phone          # public HTTPS URL, to install the PWA on a phone
 just test           # the suite, once per build tag combination
-just check          # format, vet, test and build every target (what CI runs)
+just lint           # golangci-lint, once per build tag combination
+just check          # everything above, and every build target; what CI runs
 just static         # export to static files that need no server
 just serve-static   # serve that export, to prove it runs serverless
 just build-all      # cross-compile web and desktop for every platform
+just release        # package those binaries with checksums
 ```
 
 ## Adding a page
@@ -87,6 +89,7 @@ cmd/
   static/    static-site export (no server needed)
   wasm/      the browser entry point
 internal/
+  api/       types shared by the server and the WASM client
   meta/      the app's name, description and colours
   routes/    the route table
   ui/        layout shell and the page wrapper

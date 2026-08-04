@@ -34,10 +34,21 @@ func compress(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		defer gz.Close()
+		cw := &compressingWriter{ResponseWriter: w, gzip: gz}
+
+		// Close only when something actually went through gz. Closing an unused
+		// gzip.Writer writes a header and footer straight to w, which appends
+		// stray bytes to every response that was passed through untouched.
+		defer func() {
+			if cw.compressing() {
+				// The body is already on the wire by now, so a failed flush
+				// cannot be reported to the client.
+				_ = gz.Close()
+			}
+		}()
 
 		w.Header().Set("Vary", "Accept-Encoding")
-		next.ServeHTTP(&compressingWriter{ResponseWriter: w, gzip: gz}, r)
+		next.ServeHTTP(cw, r)
 	})
 }
 
@@ -50,6 +61,13 @@ type compressingWriter struct {
 	gzip    *gzip.Writer
 	decided bool
 	passing bool
+}
+
+// compressing reports whether the response is being gzipped, and so whether the
+// writer has to be closed to terminate the stream. False when the handler wrote
+// nothing at all, which is why it is not simply !passing.
+func (w *compressingWriter) compressing() bool {
+	return w.decided && !w.passing
 }
 
 func (w *compressingWriter) WriteHeader(status int) {

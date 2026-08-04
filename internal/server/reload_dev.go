@@ -23,6 +23,6 @@ func registerBuildID(mux *http.ServeMux, _ Config) {
 	mux.HandleFunc("GET /api/build", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Type", "text/plain")
-		w.Write([]byte(buildID))
+		_, _ = w.Write([]byte(buildID))
 	})
 }

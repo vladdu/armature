@@ -64,18 +64,24 @@ a time; see `.vscode/settings.json`.
   only thing that catches this.
 - **Page rendering must not depend on a server endpoint.** `just static` exports
   an app that runs with no Go process, which is what a mobile wrapper would
-  bundle. The only endpoints are `/api/quit` and `/api/build`, both tag-gated
-  and neither involved in rendering. Keep it that way.
+  bundle. `/api/quit` and `/api/build` are tag-gated, and `/api/status` is not,
+  but none of them is involved in rendering: the status page draws itself
+  whether or not the endpoint answers. Keep it that way.
 - **Releases need a non-empty service worker version.** It falls back to the
   commit via `debug.ReadBuildInfo`; a version that changes per process makes
   every client re-download a 12 MiB `app.wasm` on every restart.
+- **The Content-Security-Policy must stay same-origin.** Adding a script, font
+  or image from another host means relaxing it, and an app that is meant to run
+  offline should not be fetching from the network to draw itself. The dev build
+  alone adds `'unsafe-eval'`, for the reload's `eval`; a release carrying it is
+  a defect no running app would look different for.
 
 ## Verifying work
 
-`just check` covers formatting, `go vet`, the test suite under all three
-build-tag combinations, and every build target. It is the contract a template
-merge is judged against, and CI runs exactly it. Do not report work as done
-without it.
+`just check` covers formatting, golangci-lint, `go vet`, the test suite under
+all three build-tag combinations, and every build target. It is the contract a
+template merge is judged against, and CI runs exactly it. Do not report work as
+done without it.
 
 `just test` alone runs the suite three times, because tag-gated code only exists
 in its own build. A test that passes untagged may not compile under `-tags
@@ -95,6 +101,16 @@ measured and what was not verified.
 
 Claims about verification in that file are meant to be literally true. Do not add
 one you have not run.
+
+## Fetching from the server
+
+Copy the shape in `internal/ui/pages/status.go`. `Render` draws a complete page
+from state the component already has; the request happens in `OnMount` through
+`ctx.Async` and lands back via `ctx.Dispatch`; a failure is an ordinary state,
+because in the static export the endpoint is simply not there.
+
+Types on the wire go in `internal/api`, which exists to be a leaf. A page cannot
+import `internal/server` without closing a cycle.
 
 ## Writing style
 
