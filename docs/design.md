@@ -472,7 +472,8 @@ because the tag-gated routes only exist in their own build.
 What is covered: the route table's invariants, that every table entry is served
 and unknown paths are not, that pages are pre-rendered with a nav bar, that the
 exit button follows `Mode`, that `/api/quit` exists only in desktop builds and
-calls `Config.Quit`, that `/api/build` exists only in dev builds, that the
+calls `Config.Quit`, that `/api/build` exists in dev builds and nowhere
+else, that the
 handler prefers a host-supplied version over the build's and falls back to the
 build's otherwise, that `serve` completes a request that was already in flight
 when the signal arrived, that the security headers are served and survive
