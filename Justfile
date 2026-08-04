@@ -2,7 +2,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Binary name prefix. Change this and internal/meta/meta.go when starting a new
 # app from this template; nothing else carries the app's name.
-name := "go-webui"
+name := "armature"
 
 tailwind := justfile_directory() / "bin" / "tailwindcss"
 watchexec := justfile_directory() / "bin" / "watchexec"

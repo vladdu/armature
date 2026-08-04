@@ -9,19 +9,19 @@ package meta
 const (
 	// Name is the full application name: the PWA manifest name, and the
 	// fallback the browser shows for an install prompt.
-	Name = "Go WebUI"
+	Name = "Armature"
 
 	// ShortName is what fits under a home screen icon.
-	ShortName = "GoWebUI"
+	ShortName = "Armature"
 
 	// Title is the default document title, shown before a page overrides it.
-	Title = "Go WebUI"
+	Title = "Armature"
 
 	// Description goes into the manifest and the meta description tag.
 	Description = "A cross-platform application skeleton built with Go, go-app and glaze."
 
 	// Author is the manifest's author field.
-	Author = "Go WebUI"
+	Author = "Armature"
 
 	// Lang is the document language.
 	Lang = "en"

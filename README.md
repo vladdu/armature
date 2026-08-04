@@ -1,4 +1,4 @@
-# go-webui
+# armature
 
 A cross-platform application skeleton in Go. One codebase and one WebAssembly
 UI, three ways to run it:
@@ -12,6 +12,11 @@ UI, three ways to run it:
 
 Built with [go-app v11](https://github.com/maxence-charriere/go-app),
 [glaze](https://github.com/crgimenes/glaze), Tailwind CSS v4 and `just`.
+
+The name is the sculptor's term. An armature is the wire frame a figure is
+built around: structural, deliberately minimal, and hidden inside the finished
+piece. Apps built from this one rewrite the identity, delete the demo pages and
+add their own, and the skeleton stays underneath holding the shape.
 
 ## Getting started
 

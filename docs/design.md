@@ -1,4 +1,4 @@
-# go-webui: design
+# armature: design
 
 A cross-platform application skeleton in Go. One codebase, one WebAssembly UI,
 three ways to run it:
