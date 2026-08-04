@@ -43,11 +43,10 @@ page that wants one. When a second page needs the same helper, promote it to
 
 ## Build tags
 
-| Tag       | Effect                                                              |
-| --------- | ------------------------------------------------------------------- |
-| _(none)_  | `cmd/web`: plain HTTP server                                         |
-| `desktop` | `cmd/desktop`: real main; `internal/server` registers `/api/quit`    |
-| `dev`     | `internal/server` registers `/api/build`; the WASM build polls it    |
+There are three: none, `desktop` and `dev`. What each one switches on is the
+table in `docs/design.md` section 4, and it lives only there. It used to be
+copied here as well, and the two copies drifted, which is the whole argument
+against keeping a second one.
 
 Tag-gated routes append themselves to `internal/server`'s `extras` slice in
 `init()`. Add a new gated route that way rather than adding a stub file for

@@ -179,6 +179,11 @@ The actions are pinned to major tags, which is the usual trade of convenience
 against reproducibility. Pin them to commit SHAs instead if you want the stricter
 supply-chain posture.
 
+`.github/dependabot.yml` raises weekly pull requests for `go.mod` and for the
+actions, grouped so one bump is one pull request and one `just check`. The four
+tool versions in the `Justfile` are pinned as well but are shell strings
+Dependabot cannot read, so those are bumped by hand.
+
 ## Sending a discovery back up
 
 When something is learned in an app that belongs in the skeleton:

@@ -1,0 +1,28 @@
+version: 2
+
+# A template that is merged down into apps for years accumulates dependency
+# drift faster than the apps do, and the apps inherit it. These two ecosystems
+# are the ones a machine can raise a correct pull request for.
+#
+# The tool versions in the Justfile are pinned too, but they are shell strings
+# in a file Dependabot does not parse. Bumping tailwind_version,
+# watchexec_version, cloudflared_version and golangci_version is a manual job;
+# `just check` is what says whether the new one works.
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # go-app and glaze move together often enough that separate pull requests
+      # mean running `just check` twice for one outcome.
+      go:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

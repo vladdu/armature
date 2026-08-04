@@ -138,13 +138,22 @@ golangci-lint into `./bin`, so a clone needs nothing beyond Go, `just`, `bash`
 and `curl`. Two recipes reach past that set: `serve-static` runs `python3` and
 `release` needs `zip` and a `git` history for `git describe`.
 
-It knows the download URLs for Linux and macOS only, and every recipe is bash,
-so Windows development goes through WSL. That is a deliberate asymmetry rather
-than an oversight: Windows is a first-class *build* target, cross-compiled by
-`just build-all` and by CI on every push, and adding four sets of Windows
-download and unzip paths that nobody here can run would be untested code
-merged into every derived app forever. The unsupported-platform message names
-WSL rather than leaving the reader to guess.
+Every one of those four tools is pinned to a version. Two of them were not:
+Tailwind and `cloudflared` fetched `releases/latest`, so two clones a month
+apart got different toolchains, and the CI cache is keyed on a hash of the
+`Justfile`, which never changes when upstream publishes. That combination is
+the bad one: the version can move without anything in the repo recording it,
+and it can also fail to move when it should. Dependabot covers `go.mod` and the
+actions; the `Justfile` strings are bumped by hand, and `just check` is what
+says whether the new one works.
+
+`just setup` knows the download URLs for Linux and macOS only, and every recipe
+is bash, so Windows development goes through WSL. That is a deliberate asymmetry
+rather than an oversight: Windows is a first-class *build* target,
+cross-compiled by `just build-all` and by CI on every push, and adding four sets
+of Windows download and unzip paths that nobody here can run would be untested
+code merged into every derived app forever. The unsupported-platform message
+names WSL rather than leaving the reader to guess.
 
 ### 8. Page state
 

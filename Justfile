@@ -5,9 +5,11 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 name := "armature"
 
 tailwind := justfile_directory() / "bin" / "tailwindcss"
+tailwind_version := "4.3.3"
 watchexec := justfile_directory() / "bin" / "watchexec"
 watchexec_version := "2.5.1"
 cloudflared := justfile_directory() / "bin" / "cloudflared"
+cloudflared_version := "2026.7.3"
 golangci := justfile_directory() / "bin" / "golangci-lint"
 golangci_version := "2.12.2"
 dist := justfile_directory() / "dist"
@@ -39,7 +41,7 @@ _tailwind:
     mkdir -p "$(dirname "{{ tailwind }}")"
     echo "downloading ${asset}"
     curl -fsSL -o "{{ tailwind }}" \
-      "https://github.com/tailwindlabs/tailwindcss/releases/latest/download/${asset}"
+      "https://github.com/tailwindlabs/tailwindcss/releases/download/v{{ tailwind_version }}/${asset}"
     chmod +x "{{ tailwind }}"
 
 _watchexec:
@@ -91,7 +93,7 @@ _cloudflared:
     esac
     mkdir -p "$(dirname "{{ cloudflared }}")"
     echo "downloading ${asset}"
-    url="https://github.com/cloudflare/cloudflared/releases/latest/download/${asset}"
+    url="https://github.com/cloudflare/cloudflared/releases/download/{{ cloudflared_version }}/${asset}"
     # The Linux assets are bare binaries; the macOS ones are a tarball holding
     # a single cloudflared at the root.
     case "${asset}" in
