@@ -2,7 +2,8 @@
 package ui
 
 import (
-	"go-webui/internal/routes"
+	"webui/internal/meta"
+	"webui/internal/routes"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -54,6 +55,6 @@ func (p *Page) Render() app.UI {
 
 func (p *Page) setTitle(ctx app.Context) {
 	if r, ok := routes.Find(p.Path); ok {
-		ctx.Page().SetTitle(r.Title + " · " + AppName)
+		ctx.Page().SetTitle(r.Title + " · " + meta.Name)
 	}
 }

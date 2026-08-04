@@ -7,7 +7,8 @@ import (
 	"log"
 	"net/http"
 
-	"go-webui/internal/server"
+	"webui/internal/meta"
+	"webui/internal/server"
 )
 
 func main() {
@@ -20,7 +21,7 @@ func main() {
 		Version: *version,
 	})
 
-	log.Printf("go-webui listening on http://localhost%s", *addr)
+	log.Printf("%s listening on http://localhost%s", meta.Name, *addr)
 	if err := http.ListenAndServe(*addr, handler); err != nil {
 		log.Fatalf("serve: %v", err)
 	}

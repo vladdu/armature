@@ -8,8 +8,9 @@ package server
 import (
 	"net/http"
 
-	"go-webui/internal/routes"
-	"go-webui/internal/ui"
+	"webui/internal/meta"
+	"webui/internal/routes"
+	"webui/internal/ui"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -69,20 +70,20 @@ func AppHandler(cfg Config) *app.Handler {
 	ui.Register()
 
 	return &app.Handler{
-		Name:        "Go WebUI",
-		ShortName:   "GoWebUI",
-		Title:       "Go WebUI",
-		Description: "A cross-platform application skeleton built with Go, go-app and glaze.",
-		Author:      "go-webui",
-		Lang:        "en",
+		Name:        meta.Name,
+		ShortName:   meta.ShortName,
+		Title:       meta.Title,
+		Description: meta.Description,
+		Author:      meta.Author,
+		Lang:        meta.Lang,
 
 		Icon: app.Icon{
 			Default:  "/web/icon.png",
 			Large:    "/web/icon-512.png",
 			Maskable: "/web/icon-maskable.png",
 		},
-		BackgroundColor: "#f8fafc",
-		ThemeColor:      "#4f46e5",
+		BackgroundColor: meta.BackgroundColor,
+		ThemeColor:      meta.ThemeColor,
 		LoadingLabel:    "Loading {progress}%",
 
 		Styles: []string{"/web/app.css"},

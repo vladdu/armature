@@ -3,13 +3,11 @@ package ui
 import (
 	"net/http"
 
-	"go-webui/internal/routes"
+	"webui/internal/meta"
+	"webui/internal/routes"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
-
-// AppName is the display name used in the header and document titles.
-const AppName = "Go WebUI"
 
 // ModeDesktop is the value of the MODE environment variable when the app is
 // hosted in a native window. The host sets it through app.Handler.Env.
@@ -46,7 +44,7 @@ func header(activePath string) app.UI {
 					app.A().
 						Class("font-semibold tracking-tight").
 						Href("/").
-						Text(AppName),
+						Text(meta.Name),
 
 					app.Nav().
 						Class("flex items-center gap-1").

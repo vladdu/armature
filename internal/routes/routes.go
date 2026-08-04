@@ -5,7 +5,7 @@
 package routes
 
 import (
-	"go-webui/internal/ui/pages"
+	"webui/internal/ui/pages"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )

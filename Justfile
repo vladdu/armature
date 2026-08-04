@@ -1,5 +1,9 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+# Binary name prefix. Change this and internal/meta/meta.go when starting a new
+# app from this template; nothing else carries the app's name.
+name := "go-webui"
+
 tailwind := justfile_directory() / "bin" / "tailwindcss"
 watchexec := justfile_directory() / "bin" / "watchexec"
 watchexec_version := "2.5.1"
@@ -68,11 +72,11 @@ wasm tags="":
 
 # Build the web server binary.
 web: css (wasm "")
-    go build -trimpath -o "{{ dist }}/go-webui-web" ./cmd/web
+    go build -trimpath -o "{{ dist }}/{{ name }}-web" ./cmd/web
 
 # Build the desktop binary.
 desktop: css (wasm "")
-    CGO_ENABLED=0 go build -tags desktop -trimpath -o "{{ dist }}/go-webui-desktop" ./cmd/desktop
+    CGO_ENABLED=0 go build -tags desktop -trimpath -o "{{ dist }}/{{ name }}-desktop" ./cmd/desktop
 
 # Export the app as static files that need no server. This is the payload a
 # Capacitor mobile wrapper would bundle, and a plain static site for any CDN.
@@ -94,9 +98,9 @@ build-all: css (wasm "")
       ext=""; [ "$os" = windows ] && ext=".exe"
       echo "building $target"
       GOOS="$os" GOARCH="$arch" go build -trimpath \
-        -o "{{ dist }}/go-webui-web-${os}-${arch}${ext}" ./cmd/web
+        -o "{{ dist }}/{{ name }}-web-${os}-${arch}${ext}" ./cmd/web
       GOOS="$os" GOARCH="$arch" go build -trimpath -tags desktop \
-        -o "{{ dist }}/go-webui-desktop-${os}-${arch}${ext}" ./cmd/desktop
+        -o "{{ dist }}/{{ name }}-desktop-${os}-${arch}${ext}" ./cmd/desktop
     done
 
 # ------------------------------------------------------------------ run ------

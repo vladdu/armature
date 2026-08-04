@@ -16,7 +16,8 @@ import (
 	"runtime"
 	"time"
 
-	"go-webui/internal/server"
+	"webui/internal/meta"
+	"webui/internal/server"
 
 	"github.com/crgimenes/glaze"
 )
@@ -52,7 +53,7 @@ func main() {
 		}
 	}()
 
-	window.SetTitle("Go WebUI")
+	window.SetTitle(meta.Name)
 	window.SetSize(1280, 800, glaze.HintNone)
 	window.Navigate("http://" + listener.Addr().String())
 	window.Run()

@@ -21,6 +21,7 @@ cmd/
   desktop/  native window host (-tags desktop)
   wasm/     the browser/WASM entry point
 internal/
+  meta/     the app's name, description and colours
   routes/   the route table
   ui/       layout shell + the page wrapper
   ui/pages/ page components (pure content, no chrome)
@@ -220,6 +221,27 @@ square inside it has side `0.8/√2`, giving an inset of `(1 - 0.566) / 2 ≈
 **Not verified here.** This machine is Linux with no Android SDK, NDK or Xcode.
 Everything above was checked in a desktop browser at a phone viewport. Neither a
 real Android device nor anything iOS has been exercised.
+
+### 10. Template instantiation
+
+This skeleton is meant to be cloned into apps that keep merging from it, so the
+cost that matters is the conflict surface between an app and a later template
+update. Two decisions shrink it, and [TEMPLATE.md](../TEMPLATE.md) has the
+procedure that depends on them.
+
+The module path is `webui` and stays that way in every app. It is never
+published and never imported from outside its own repo, so a rename buys nothing
+and permanently conflicts the import block of all eleven files that use it.
+
+`internal/meta` holds the app's identity — name, short name, title, description,
+author, background and theme colour. Before it existed those values were spread
+across `server.AppHandler`, `ui.AppName`, the desktop window title and a log
+line, so naming an app meant editing four template-owned files. Now it means
+editing one file the template will never touch again, plus the `name` variable in
+the Justfile.
+
+Icon *paths* deliberately stayed in `server.AppHandler`: an app replaces the PNG
+files, not their names.
 
 ## Tests
 

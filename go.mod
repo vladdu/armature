@@ -1,4 +1,4 @@
-module go-webui
+module webui
 
 go 1.26.5
 

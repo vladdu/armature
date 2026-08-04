@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"go-webui/internal/routes"
-	"go-webui/internal/ui/pages"
+	"webui/internal/routes"
+	"webui/internal/ui/pages"
 )
 
 func TestNewPageBuildsRouteContent(t *testing.T) {

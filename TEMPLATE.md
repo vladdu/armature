@@ -1,0 +1,129 @@
+# Using this repo as a template
+
+This repo is meant to be cloned into new applications, and to keep sending them
+improvements after they are cloned. That second half is the hard part, and it is
+what the rules below exist to protect.
+
+The mechanism is plain git: an app keeps this repo as a second remote and merges
+from it. That only stays cheap if the app and the template do not both edit the
+same lines, so the layout is arranged to give the app files of its own.
+
+## Starting a new app
+
+Clone, rather than using GitHub's "Use this template" button. That button
+deliberately starts a repo with no shared history, and without shared history
+every later merge from the template is an `--allow-unrelated-histories` merge
+that conflicts on every file.
+
+```sh
+git clone <this repo> myapp
+cd myapp
+git remote rename origin template
+git remote add origin <the new repo>
+git push -u origin main
+```
+
+Then:
+
+1. Edit `internal/meta/meta.go` — name, description, colours.
+2. Edit `name :=` at the top of the `Justfile` — the binary name prefix.
+3. Replace `web/icon.png`, `web/icon-512.png`, `web/icon-maskable.png`.
+   Keep the filenames; the paths are wired into `server.AppHandler`.
+   See the icon note in `docs/design.md` for why the maskable one is padded the
+   way it is.
+4. Delete the demo pages: `internal/ui/pages/{home,counter,about}.go` and their
+   entries in `routes.Table`. They are documentation, not a starting point.
+   `internal/ui/page_test.go` names `pages.Counter` and `pages.About`; point it
+   at whatever replaces them.
+5. Rewrite `README.md` for the app. Leave `docs/design.md` and this file alone —
+   they describe the template, and the template will keep updating them.
+
+The module path stays `webui` in every app. It is never published and never
+imported by anything outside its own repo, so renaming it buys nothing and costs
+a conflict in all eleven files that import it, forever.
+
+## Who owns what
+
+**Template-owned.** Do not edit these in an app. If an app needs a change here,
+make it in the template and merge it down — see below.
+
+```
+cmd/                     all four hosts
+internal/server/         the shared handler, compression, tag-gated routes
+internal/ui/shell.go     the chrome
+internal/ui/page.go      the route wrapper
+internal/ui/register.go
+Justfile                 except the name variable
+docs/design.md
+TEMPLATE.md
+```
+
+**App-owned.** The template ships these once and then never touches them again,
+so an app can rewrite them freely.
+
+```
+internal/meta/meta.go    the app's identity
+internal/ui/pages/       the app's pages
+web/input.css            theme tokens
+web/icon*.png
+README.md
+```
+
+**Shared, and the one place conflicts are expected.**
+
+```
+internal/routes/routes.go   Route, Find and Paths are the template's;
+                            the body of Table is the app's
+go.mod                      the template's dependencies plus the app's
+```
+
+Conflicts in `Table` are small and obvious to resolve, which is the most that
+can be asked of a file both sides legitimately write to.
+
+## Merging template updates into an app
+
+```sh
+git fetch template
+git merge template/main
+just check
+```
+
+`just check` is the contract. It runs `go vet` and the test suite under all
+three build-tag combinations and builds all four targets, and the tests cover
+the template's own invariants — that every route in the table is served, that
+the exit button follows `MODE`, that `/api/quit` exists only in desktop builds,
+that `Page.Path` stays exported. A merge that passes it has not broken the
+skeleton. A merge that fails it tells you exactly which invariant the app
+drifted away from.
+
+Do this often. Merging six months of template changes at once is a different
+job from merging one.
+
+## Sending a discovery back up
+
+When something is learned in an app that belongs in the skeleton:
+
+1. Make the change in the template, not in the app.
+2. Add or extend a test for it. The design notes claim every test here was
+   checked against a deliberately broken version of the code it covers; keep
+   that true, or `just check` stops meaning anything.
+3. Record the reasoning in `docs/design.md`. The numbered decisions there are
+   the point of the template — the code can be re-derived, the reasons cannot.
+4. `just check`, commit, tag.
+5. Merge into each app.
+
+If the discovery is app-shaped rather than skeleton-shaped, leave it in the app.
+A template that accumulates one feature per app becomes a framework nobody
+wanted.
+
+## Later
+
+- **CI.** This repo has no remote yet, so there is no workflow file. Once it has
+  a host, run `just check` on every push to the template. An update that reaches
+  the apps broken costs more than one that never leaves.
+- **Extracting a library.** If `internal/server` and `internal/ui` start changing
+  often enough that merging them is a chore, publish them as a real Go module
+  and let apps take versions of them with `go get`. Do not do this pre-emptively:
+  most of what this template is worth — the Justfile, the build tags, the dev
+  reload loop, the Tailwind pipeline, the icon geometry — cannot live in a Go
+  module, so the merge path is needed either way.

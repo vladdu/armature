@@ -11,7 +11,7 @@ import (
 )
 
 func TestCompressesTextForClientsThatAcceptIt(t *testing.T) {
-	body := strings.Repeat("go-webui ", 500)
+	body := strings.Repeat("compress me ", 500)
 	response := roundTrip(t, serve("text/html", body), "gzip")
 
 	if got := response.Header().Get("Content-Encoding"); got != "gzip" {
@@ -27,7 +27,7 @@ func TestCompressesTextForClientsThatAcceptIt(t *testing.T) {
 }
 
 func TestLeavesBodyAloneWithoutAcceptEncoding(t *testing.T) {
-	body := strings.Repeat("go-webui ", 500)
+	body := strings.Repeat("compress me ", 500)
 	response := roundTrip(t, serve("text/html", body), "")
 
 	if got := response.Header().Get("Content-Encoding"); got != "" {

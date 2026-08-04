@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go-webui/internal/routes"
+	"webui/internal/routes"
 )
 
 func TestServesEveryRouteInTheTable(t *testing.T) {

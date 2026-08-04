@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"go-webui/internal/routes"
+	"webui/internal/routes"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )

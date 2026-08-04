@@ -71,6 +71,7 @@ cmd/
   static/    static-site export (no server needed)
   wasm/      the browser entry point
 internal/
+  meta/      the app's name, description and colours
   routes/    the route table
   ui/        layout shell and the page wrapper
   ui/pages/  page components
@@ -80,3 +81,11 @@ docs/        design notes
 ```
 
 The design and the reasoning behind it are in [docs/design.md](docs/design.md).
+
+## Starting an app from this skeleton
+
+Clone it, rewrite `internal/meta/meta.go` and the `name` variable in the
+`Justfile`, and keep this repo as a `template` remote so later improvements can
+be merged in. [TEMPLATE.md](TEMPLATE.md) has the full procedure, the map of
+which files belong to the template and which to the app, and the workflow for
+pushing a discovery back up.

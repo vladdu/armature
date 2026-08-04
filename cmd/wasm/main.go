@@ -6,7 +6,7 @@
 package main
 
 import (
-	"go-webui/internal/ui"
+	"webui/internal/ui"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )

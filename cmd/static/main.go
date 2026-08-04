@@ -13,8 +13,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"go-webui/internal/routes"
-	"go-webui/internal/server"
+	"webui/internal/routes"
+	"webui/internal/server"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
