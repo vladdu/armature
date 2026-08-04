@@ -71,7 +71,7 @@ internal/ui/register.go
 internal/api/api.go      the wire types; apps add their own files beside it
 Justfile                 except the name variable
 .golangci.yml            lint configuration
-.github/workflows/       CI
+.github/workflows/       CI and the release path
 .vscode/settings.json    gopls build tags
 docs/design.md
 TEMPLATE.md
@@ -151,6 +151,11 @@ those terms.
 and every pull request, plus a second job that cross-compiles all twelve release
 binaries. That job exists because host-only builds miss exactly the breakage a
 syscall or a signal introduces, and the repo advertises six platforms.
+
+`.github/workflows/release.yml` runs on a `v*` tag: `just release`, then
+`sha256sum -c`, then a GitHub release with the twelve archives and the checksum
+file attached. An app that never ships binaries can delete it; an app that does
+gets its release path for the cost of pushing a tag.
 
 The workflow deliberately contains no build knowledge of its own. It installs
 Go and `just` and then runs one recipe. Anything CI knows that the Justfile does

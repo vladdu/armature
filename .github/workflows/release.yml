@@ -1,0 +1,56 @@
+name: release
+
+# Tagging is the whole trigger. `just release` names its archives from
+# `git describe`, so a tag is what turns an ordinary commit into a build that
+# can identify itself once the file is sitting in somebody's downloads folder.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing tag to build and publish"
+        required: true
+
+permissions:
+  contents: write # creating the release and uploading its assets
+
+jobs:
+  release:
+    name: build and publish every target
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          # `just release` runs `git describe --tags`, which sees nothing in the
+          # shallow clone actions/checkout makes by default.
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: extractions/setup-just@v4
+
+      - uses: actions/cache@v6
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Justfile') }}
+
+      # The same recipe a maintainer runs locally. CI knowing its own way to
+      # build a release is how the two versions of a release drift apart.
+      - run: just release
+
+      # Proves the checksums describe the files next to them before anyone
+      # downloads either. Cheap, and the failure it catches is a silent one.
+      - name: verify the checksums
+        working-directory: dist/release
+        run: sha256sum -c SHA256SUMS
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          files: dist/release/*
+          fail_on_unmatched_files: true
+          generate_release_notes: true

@@ -203,8 +203,16 @@ release: build-all
     for binary in {{ name }}-web-* {{ name }}-desktop-*; do
       [ -f "${binary}" ] || continue
       staging="$(mktemp -d)"
-      cp "${binary}" "{{ justfile_directory() }}/LICENSE" \
-        "{{ justfile_directory() }}/README.md" "${staging}/"
+      cp "${binary}" "${staging}/"
+
+      # Both are optional. TEMPLATE.md lets an app replace LICENSE with its own
+      # terms or delete it outright, and naming them unconditionally made this
+      # recipe fail in exactly the app that had taken that advice.
+      for doc in LICENSE README.md; do
+        if [ -f "{{ justfile_directory() }}/${doc}" ]; then
+          cp "{{ justfile_directory() }}/${doc}" "${staging}/"
+        fi
+      done
 
       # tar for unix, zip for windows, because that is what each platform can
       # open without installing anything.

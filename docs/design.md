@@ -487,6 +487,29 @@ downloads folder.
 back to `shasum -a 256`. The checksum file names its inputs explicitly rather
 than globbing, so it cannot end up listing itself.
 
+LICENSE and README are copied only if they are there. TEMPLATE.md tells an app
+to replace `LICENSE` with its own terms or delete it, and the recipe used to
+name both unconditionally, so it failed in precisely the app that had followed
+that advice.
+
+**Publishing them.** `.github/workflows/release.yml` runs on a `v*` tag and
+attaches whatever `just release` produced to a GitHub release, with
+`workflow_dispatch` for rebuilding a tag that already exists. Without it the
+twelve archives only ever existed on a maintainer's laptop, which makes them a
+build rather than a release, and it also means the binaries people download are
+built from a checkout nobody can inspect.
+
+Two things the workflow has to get right, both of which fail quietly. It checks
+out with `fetch-depth: 0`, because `git describe --tags` sees nothing in the
+shallow clone `actions/checkout` makes by default, and every archive would be
+named after a commit instead of the tag. And it runs `sha256sum -c SHA256SUMS`
+before uploading: verifying the checksums against the files standing next to
+them costs a second and is the only step that would notice a truncated archive.
+
+Like the check workflow, it contains no build knowledge of its own. It runs the
+same one recipe a maintainer runs locally, for the same reason: a release CI
+assembles differently from a release a human assembles is two releases.
+
 ## Tests
 
 `just test` runs the suite three times (untagged, `-tags desktop`, `-tags dev`)
