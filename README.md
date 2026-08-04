@@ -60,8 +60,9 @@ standalone and offline. There is no native wrapper here, but the app is shaped
 so that adding one is packaging rather than a rewrite: `just static` exports it
 to files that run with no Go process at all, which is exactly what a
 [Capacitor](https://capacitorjs.com) bundle loads. See the mobile section of
-[docs/design.md](docs/design.md) for why Capacitor, what is already in place,
-and what is left to do.
+[docs/design.md](docs/design.md) for why Capacitor, how a Trusted Web Activity
+compares when the only goal is a Google Play listing, what Play requires either
+way, and what is left to do.
 
 To try it on a real phone, run `just phone`. It serves the app on a temporary
 public `https://….trycloudflare.com` URL — open that on the device and install
