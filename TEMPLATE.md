@@ -151,10 +151,14 @@ An app derived from this template inherits the workflow and should keep it: it
 is what tells you a template merge landed cleanly. Two things worth doing per
 app once the repo exists:
 
-- Add the status badge to the app's `README.md`. It needs the repo slug, so the
-  template cannot ship it.
-- Consider requiring the `check` job in branch protection, so a red merge cannot
-  reach `main`.
+- Point the status badge in `README.md` at the app's own repo. The one there
+  now names this template's, because a badge cannot be written without a slug.
+- Decide about branch protection. This repo has none on purpose: required
+  status checks only gate pull requests, and in a repo where you commit to
+  `main` directly they never fire, while blocking direct pushes means opening a
+  pull request against yourself for a one-line fix. CI still reports on every
+  push, which is the part that catches things. Turn it on when more than one
+  person is committing.
 
 The actions are pinned to major tags, which is the usual trade of convenience
 against reproducibility. Pin them to commit SHAs instead if you want the stricter

@@ -275,7 +275,8 @@ vet:
 fmt:
     gofmt -l -w cmd internal
 
-# Fail if anything is unformatted, rather than reformatting it.
+# Fail on unformatted Go or on prose that breaks the house style, rather than
+# rewriting either.
 fmt-check:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -283,6 +284,23 @@ fmt-check:
     if [ -n "${unformatted}" ]; then
       echo "not gofmt'd (run \`just fmt\`):" >&2
       echo "${unformatted}" >&2
+      exit 1
+    fi
+
+    # No em dashes, per the writing style in AGENTS.md. The repo contains none,
+    # which is the only reason this is a check rather than an opinion.
+    #
+    # Tracked files only, so ./bin and ./dist are never scanned, and -I skips
+    # the icons: a PNG can hold the same three bytes by chance.
+    #
+    # The character is built from its UTF-8 bytes rather than written here,
+    # because a literal one would make this recipe fail on itself. Octal
+    # escapes rather than \u, which needs bash 4.2 while macOS ships 3.2.
+    dash="$(printf '\342\200\224')"
+    dashes="$(git ls-files -z | xargs -0 grep -In -- "${dash}" || true)"
+    if [ -n "${dashes}" ]; then
+      echo "em dashes found; use a comma, colon, or a second sentence:" >&2
+      echo "${dashes}" >&2
       exit 1
     fi
 

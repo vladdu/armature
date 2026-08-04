@@ -116,7 +116,9 @@ import `internal/server` without closing a cycle.
 
 No em dashes and no emoji, anywhere: code comments, docs, commit messages. Use a
 comma, colon, semicolon, parentheses or a second sentence instead. The repo
-contains none, so the rule is checkable rather than a matter of taste.
+contains none, so the rule is checkable rather than a matter of taste, and
+`just fmt-check` does check it across every tracked file. Emoji are not
+enforced, only reviewed.
 
 Prose wraps at 80 columns. When you edit a sentence, rewrap the paragraph.
 
