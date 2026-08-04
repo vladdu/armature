@@ -7,6 +7,7 @@ name := "go-webui"
 tailwind := justfile_directory() / "bin" / "tailwindcss"
 watchexec := justfile_directory() / "bin" / "watchexec"
 watchexec_version := "2.5.1"
+cloudflared := justfile_directory() / "bin" / "cloudflared"
 dist := justfile_directory() / "dist"
 
 _default:
@@ -15,7 +16,7 @@ _default:
 # ---------------------------------------------------------------- setup ------
 
 # Install build dependencies into ./bin.
-setup: _tailwind _watchexec
+setup: _tailwind _watchexec _cloudflared
     @go mod download
 
 _tailwind:
@@ -59,6 +60,39 @@ _watchexec:
     mv "${tmp}/${name}/watchexec" "{{ watchexec }}"
     chmod +x "{{ watchexec }}"
     rm -rf "${tmp}"
+
+_cloudflared:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -x "{{ cloudflared }}" ]; then exit 0; fi
+    if command -v cloudflared >/dev/null 2>&1; then
+      ln -sf "$(command -v cloudflared)" "{{ cloudflared }}"; exit 0
+    fi
+    case "$(uname -s)-$(uname -m)" in
+      Linux-x86_64)   asset=cloudflared-linux-amd64      ;;
+      Linux-aarch64)  asset=cloudflared-linux-arm64      ;;
+      Darwin-x86_64)  asset=cloudflared-darwin-amd64.tgz ;;
+      Darwin-arm64)   asset=cloudflared-darwin-arm64.tgz ;;
+      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+    esac
+    mkdir -p "$(dirname "{{ cloudflared }}")"
+    echo "downloading ${asset}"
+    url="https://github.com/cloudflare/cloudflared/releases/latest/download/${asset}"
+    # The Linux assets are bare binaries; the macOS ones are a tarball holding
+    # a single cloudflared at the root.
+    case "${asset}" in
+      *.tgz)
+        tmp="$(mktemp -d)"
+        curl -fsSL -o "${tmp}/cf.tgz" "${url}"
+        tar -xzf "${tmp}/cf.tgz" -C "${tmp}"
+        mv "${tmp}/cloudflared" "{{ cloudflared }}"
+        rm -rf "${tmp}"
+        ;;
+      *)
+        curl -fsSL -o "{{ cloudflared }}" "${url}"
+        ;;
+    esac
+    chmod +x "{{ cloudflared }}"
 
 # ---------------------------------------------------------------- build ------
 
@@ -116,6 +150,27 @@ run-desktop: css (wasm "")
 # Same, with the WebView developer tools enabled.
 run-desktop-debug: css (wasm "")
     go run -tags desktop ./cmd/desktop -debug
+
+# Serve the app on a temporary public HTTPS URL, to install it on a phone.
+phone port="8000": _cloudflared web
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # Depends on `web`, not on the dev build: the dev reload unregisters the
+    # service worker and clears its caches, which is what has to survive here.
+    # Ctrl-C stops the tunnel, and the trap takes the server down with it.
+    "{{ dist }}/{{ name }}-web" -addr ":{{ port }}" &
+    server=$!
+    # INT and TERM as well as EXIT: bash skips the EXIT trap when a signal kills
+    # it outright, which would leave the server holding the port.
+    trap 'kill "${server}" 2>/dev/null || true' INT TERM EXIT
+    # A busy port kills the server here. Without this check the tunnel would go
+    # up anyway and quietly serve whatever else is on that port.
+    sleep 1
+    if ! kill -0 "${server}" 2>/dev/null; then
+      echo "server exited; is port {{ port }} already in use?" >&2
+      exit 1
+    fi
+    "{{ cloudflared }}" tunnel --no-autoupdate --url "http://localhost:{{ port }}"
 
 # ------------------------------------------------------------------ dev ------
 

@@ -129,8 +129,8 @@ The reload first unregisters the service worker and clears its caches.
 go-app registers a worker that precaches `app.wasm`, so without this step the
 page comes back running the previous build.
 
-`just setup` downloads both the Tailwind CLI and `watchexec` into `./bin`, so a
-clone needs nothing beyond Go and `just`.
+`just setup` downloads the Tailwind CLI, `watchexec` and `cloudflared` into
+`./bin`, so a clone needs nothing beyond Go and `just`.
 
 ### 8. Page state
 
@@ -218,9 +218,40 @@ the mask: Android crops to a circle of 80% diameter, and the largest centred
 square inside it has side `0.8/√2`, giving an inset of `(1 - 0.566) / 2 ≈
 0.217`.
 
+**Testing it on a phone.** `just phone` builds the web binary and puts a
+Cloudflare quick tunnel in front of it, printing a public
+`https://….trycloudflare.com` URL to open on the device. The tunnel is not
+convenience — it is the only part of this that makes the test real.
+
+Browsers register a service worker only on a secure origin. Over
+`http://<lan-ip>:8000` there is no worker, so no install prompt and nothing
+cached: you would be exercising the website and learning nothing about the PWA.
+`localhost` counts as secure, but that is the development machine, not the
+phone. So the choice is a tunnel, a trusted certificate installed on the device,
+or Chrome's `unsafely-treat-insecure-origin-as-secure` flag, which Safari has no
+equivalent of. The tunnel is the only one of the three that is a single command
+and works on both platforms, and it also reaches a phone that a LAN address
+cannot — which is the normal case behind NAT, WSL2 included.
+
+Two things the recipe has to get right. It depends on `web`, not on the dev
+build, because the dev reload unregisters the service worker and clears its
+caches — precisely the state under test. And it checks the server survived its
+first second before opening the tunnel: a busy port kills the server, and
+without the check the tunnel comes up regardless and serves whatever else is
+listening there. That failure is quiet and costs an hour.
+
+Confirmed against a live tunnel: `/` and `/app-worker.js` return 200, the
+manifest carries the `internal/meta` values, and `app.wasm` arrives gzipped with
+`X-Uncompressed-Content-Length` intact, so the loader's progress bar still sizes
+itself correctly through Cloudflare. Ctrl-C takes the tunnel and the server down
+together, leaving the port free.
+
+The URL is on the public internet for as long as the tunnel runs.
+
 **Not verified here.** This machine is Linux with no Android SDK, NDK or Xcode.
-Everything above was checked in a desktop browser at a phone viewport. Neither a
-real Android device nor anything iOS has been exercised.
+Everything above was checked in a desktop browser at a phone viewport, and the
+tunnel was verified with `curl` rather than an actual handset. Neither a real
+Android device nor anything iOS has been exercised.
 
 ### 10. Template instantiation
 

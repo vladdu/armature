@@ -16,7 +16,7 @@ Built with [go-app v11](https://github.com/maxence-charriere/go-app),
 ## Getting started
 
 ```sh
-just setup   # downloads the Tailwind CLI and watchexec into ./bin
+just setup   # downloads the Tailwind CLI, watchexec and cloudflared into ./bin
 just run     # http://localhost:8000
 ```
 
@@ -30,6 +30,7 @@ Ubuntu, `apt install libwebkit2gtk-4.1-0`).
 just dev            # rebuild and reload the browser on every source change
 just run            # web + PWA
 just run-desktop    # native window
+just phone          # public HTTPS URL, to install the PWA on a phone
 just test           # the suite, once per build tag combination
 just check          # vet, test and build every target
 just static         # export to static files that need no server
@@ -61,6 +62,15 @@ to files that run with no Go process at all, which is exactly what a
 [Capacitor](https://capacitorjs.com) bundle loads. See the mobile section of
 [docs/design.md](docs/design.md) for why Capacitor, what is already in place,
 and what is left to do.
+
+To try it on a real phone, run `just phone`. It serves the app on a temporary
+public `https://….trycloudflare.com` URL — open that on the device and install
+it from the browser menu, or from Share → Add to Home Screen on iOS, which never
+prompts by itself. HTTPS is what makes the test meaningful: over plain `http://`
+the browser registers no service worker, so there is no install and no offline
+cache to check. Use this rather than `just dev`, whose reload deliberately wipes
+the service worker on every rebuild. The URL is public until you stop the tunnel
+with Ctrl-C.
 
 ## Layout
 
