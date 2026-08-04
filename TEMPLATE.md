@@ -54,7 +54,8 @@ Then:
 
 The module path stays `webui` in every app. It is never published and never
 imported by anything outside its own repo, so renaming it buys nothing and costs
-a conflict in all eleven files that import it, forever.
+a conflict in every file that imports it, forever. There are sixteen of those
+today, but the count is not the point and stating it only dates this paragraph.
 
 ## Who owns what
 

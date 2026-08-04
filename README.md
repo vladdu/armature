@@ -3,7 +3,7 @@
 [![check](https://github.com/vladdu/armature/actions/workflows/check.yml/badge.svg)](https://github.com/vladdu/armature/actions/workflows/check.yml)
 
 A cross-platform application skeleton in Go. One codebase and one WebAssembly
-UI, three ways to run it:
+UI, four ways to run it:
 
 | Target  | Command            | What it is                                            |
 | ------- | ------------------ | ----------------------------------------------------- |

@@ -17,9 +17,9 @@ const uncompressedLengthHeader = "X-Uncompressed-Content-Length"
 
 // compress gzips responses for clients that accept it.
 //
-// It exists for app.wasm: 11.9 MiB uncompressed, 3.0 MiB gzipped, and it is
-// fetched before the app can start. That difference decides how a phone on a
-// slow connection experiences the first load.
+// It exists for app.wasm: 11.9 MiB uncompressed, 3.6 MiB at the compression
+// level below, and it is fetched before the app can start. That difference
+// decides how a phone on a slow connection experiences the first load.
 func compress(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {

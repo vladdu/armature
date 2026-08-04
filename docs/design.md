@@ -1,13 +1,14 @@
 # armature: design
 
 A cross-platform application skeleton in Go. One codebase, one WebAssembly UI,
-three ways to run it:
+four ways to run it:
 
 | Target  | Command            | How it runs                                                |
 | ------- | ------------------ | ---------------------------------------------------------- |
 | Web     | `just run`         | Plain `net/http` server on `:8000`                          |
 | Desktop | `just run-desktop` | Native OS WebView (glaze) over a loopback HTTP server       |
 | PWA     | `just run`         | Same server; go-app emits the manifest and a service worker |
+| Mobile  | `just run`         | That PWA, installed to an Android or iOS home screen        |
 
 Stack: [go-app v11](https://github.com/maxence-charriere/go-app) for the
 WebAssembly UI, [glaze](https://github.com/crgimenes/glaze) for the CGo-free
@@ -17,8 +18,9 @@ desktop WebView, Tailwind CSS v4 (standalone CLI) for styling, `just` for builds
 
 ```
 cmd/
-  web/      web server host   (no build tag)
+  web/      web server host    (no build tag)
   desktop/  native window host (-tags desktop)
+  static/   static-site export (no server needed)
   wasm/     the browser/WASM entry point
 internal/
   api/      types shared by the server and the WASM client
@@ -87,7 +89,7 @@ exist and the button is never rendered.
 
 | Tag       | Effect                                                            |
 | --------- | ----------------------------------------------------------------- |
-| _(none)_  | `cmd/web`: `http.ListenAndServe`                                   |
+| _(none)_  | `cmd/web`: plain HTTP server                                       |
 | `desktop` | `cmd/desktop`: real main; `internal/server` registers `/api/quit`  |
 | `dev`     | `internal/server` registers `/api/build`; WASM polls it and reloads |
 
@@ -265,7 +267,7 @@ in the table, so it renders the not-found component. Capacitor always enters at
 SPA fallback: rewrite unknown paths to `index.html`.
 
 **Payload.** `app.wasm` is 11.9 MiB, which is the whole first-load cost on a
-phone. `internal/server/compress.go` gzips it down to about 3.9 MiB in flight.
+phone. `internal/server/compress.go` gzips it down to about 3.6 MiB in flight.
 That interacts with go-app: its loader sizes the progress bar from the
 response's length, and gzip makes `Content-Length` describe the compressed
 stream, so the bar would run past 100%. The middleware republishes the real size
@@ -330,7 +332,7 @@ procedure that depends on them.
 
 The module path is `webui` and stays that way in every app. It is never
 published and never imported from outside its own repo, so a rename buys nothing
-and permanently conflicts the import block of all eleven files that use it.
+and permanently conflicts the import block of every file that uses it.
 
 `internal/meta` holds the app's identity: name, short name, title, description,
 author, background and theme colour. Before it existed those values were spread
