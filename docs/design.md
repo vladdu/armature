@@ -133,8 +133,18 @@ The reload first unregisters the service worker and clears its caches.
 go-app registers a worker that precaches `app.wasm`, so without this step the
 page comes back running the previous build.
 
-`just setup` downloads the Tailwind CLI, `watchexec` and `cloudflared` into
-`./bin`, so a clone needs nothing beyond Go and `just`.
+`just setup` downloads the Tailwind CLI, `watchexec`, `cloudflared` and
+golangci-lint into `./bin`, so a clone needs nothing beyond Go, `just`, `bash`
+and `curl`. Two recipes reach past that set: `serve-static` runs `python3` and
+`release` needs `zip` and a `git` history for `git describe`.
+
+It knows the download URLs for Linux and macOS only, and every recipe is bash,
+so Windows development goes through WSL. That is a deliberate asymmetry rather
+than an oversight: Windows is a first-class *build* target, cross-compiled by
+`just build-all` and by CI on every push, and adding four sets of Windows
+download and unzip paths that nobody here can run would be untested code
+merged into every derived app forever. The unsupported-platform message names
+WSL rather than leaving the reader to guess.
 
 ### 8. Page state
 

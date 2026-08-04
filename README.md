@@ -27,9 +27,21 @@ just setup   # downloads the Tailwind CLI, watchexec and cloudflared into ./bin
 just run     # http://localhost:8000
 ```
 
-Requirements: Go 1.26.5+, `just`, and a system WebView for the desktop target
-(WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux; on Debian and
-Ubuntu, `apt install libwebkit2gtk-4.1-0`).
+Requirements: Go 1.26.5+, `just`, `bash` and `curl`. `just setup` fetches
+everything else into `./bin`.
+
+Two recipes need one more thing each: `just serve-static` runs `python3`, and
+`just release` needs `zip` and a `git` checkout with its history, because the
+archive names come from `git describe`.
+
+The desktop target needs a system WebView: WebView2 on Windows, WKWebView on
+macOS, WebKitGTK on Linux (on Debian and Ubuntu,
+`apt install libwebkit2gtk-4.1-0`).
+
+Development is Linux and macOS. `just setup` knows the download URLs for those
+two only, and the recipes are bash, so on Windows develop inside WSL. Windows
+is fully supported as a *build target*: `just build-all` cross-compiles both
+binaries for it, and CI does that on every push.
 
 ## Commands
 

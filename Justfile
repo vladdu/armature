@@ -30,7 +30,11 @@ _tailwind:
       Linux-aarch64)  asset=tailwindcss-linux-arm64 ;;
       Darwin-x86_64)  asset=tailwindcss-macos-x64   ;;
       Darwin-arm64)   asset=tailwindcss-macos-arm64 ;;
-      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+      *)
+        echo "just setup supports Linux and macOS; on Windows, develop in WSL." >&2
+        echo "unrecognised platform: $(uname -s)-$(uname -m)" >&2
+        exit 1
+        ;;
     esac
     mkdir -p "$(dirname "{{ tailwind }}")"
     echo "downloading ${asset}"
@@ -50,7 +54,11 @@ _watchexec:
       Linux-aarch64)  target=aarch64-unknown-linux-musl ;;
       Darwin-x86_64)  target=x86_64-apple-darwin        ;;
       Darwin-arm64)   target=aarch64-apple-darwin       ;;
-      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+      *)
+        echo "just setup supports Linux and macOS; on Windows, develop in WSL." >&2
+        echo "unrecognised platform: $(uname -s)-$(uname -m)" >&2
+        exit 1
+        ;;
     esac
     name="watchexec-{{ watchexec_version }}-${target}"
     mkdir -p "$(dirname "{{ watchexec }}")"
@@ -75,7 +83,11 @@ _cloudflared:
       Linux-aarch64)  asset=cloudflared-linux-arm64      ;;
       Darwin-x86_64)  asset=cloudflared-darwin-amd64.tgz ;;
       Darwin-arm64)   asset=cloudflared-darwin-arm64.tgz ;;
-      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+      *)
+        echo "just setup supports Linux and macOS; on Windows, develop in WSL." >&2
+        echo "unrecognised platform: $(uname -s)-$(uname -m)" >&2
+        exit 1
+        ;;
     esac
     mkdir -p "$(dirname "{{ cloudflared }}")"
     echo "downloading ${asset}"
@@ -105,7 +117,11 @@ _golangci:
       Linux-aarch64)  target=linux-arm64  ;;
       Darwin-x86_64)  target=darwin-amd64 ;;
       Darwin-arm64)   target=darwin-arm64 ;;
-      *) echo "unsupported platform: $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+      *)
+        echo "just setup supports Linux and macOS; on Windows, develop in WSL." >&2
+        echo "unrecognised platform: $(uname -s)-$(uname -m)" >&2
+        exit 1
+        ;;
     esac
     name="golangci-lint-{{ golangci_version }}-${target}"
     mkdir -p "$(dirname "{{ golangci }}")"
