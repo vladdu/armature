@@ -133,6 +133,27 @@ because none of the three can be wrapped without breaking it.
 - Delete the demo pages in the template itself. They are documentation. Apps
   delete them on day one; see `TEMPLATE.md`.
 
+## Agent skills
+
+Configuration the engineering skills read before acting. These files describe
+where work is tracked and where decisions are recorded. They change nothing
+about the app.
+
+### Issue tracker
+
+GitHub issues in this repo, through the `gh` CLI. External pull requests are
+not a triage surface. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles keep their canonical names, so no mapping is needed.
+See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context, and decisions live in `docs/design.md` rather than in a
+`docs/adr/` directory. See `docs/agents/domain.md`.
+
 ## App-specific
 
 Apps derived from this template should add their own guidance below this

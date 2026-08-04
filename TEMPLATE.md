@@ -78,6 +78,7 @@ Justfile                 except the name variable
 .gitignore               build outputs and ./bin
 .vscode/settings.json    gopls build tags
 docs/design.md
+docs/agents/             the issue tracker, labels and docs the skills read
 TEMPLATE.md
 AGENTS.md                except its App-specific section
 CLAUDE.md                a one-line import of AGENTS.md
