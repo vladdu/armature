@@ -2,3 +2,15 @@
 /dist/
 /web/app.wasm
 /web/app.css
+
+# Stray binaries from `go build ./cmd/<name>` without -o, which writes the
+# result into the current directory named after the package directory. Every
+# recipe here passes -o, so these only appear from an ad-hoc build, and one of
+# them reached a commit as an 11 MiB blob before this existed.
+#
+# Deliberately not /web: cmd/web would produce a binary of that name, but web/
+# is a real tracked directory and ignoring it would hide the icons and the
+# stylesheet source.
+/static
+/desktop
+/wasm
