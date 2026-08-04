@@ -31,10 +31,15 @@ Then:
    Keep the filenames; the paths are wired into `server.AppHandler`.
    See the icon note in `docs/design.md` for why the maskable one is padded the
    way it is.
-4. Delete the demo pages: `internal/ui/pages/{home,counter,status,about}.go`
-   and their entries in `routes.Table`. They are documentation, not a starting
-   point. `internal/ui/page_test.go` names `pages.Counter` and `pages.About`;
-   point it at whatever replaces them.
+4. Delete the demo pages: `internal/ui/pages/{home,counter,status,about}.go`,
+   `internal/ui/pages/pages_test.go`, and their entries in `routes.Table`. They
+   are documentation, not a starting point.
+
+   `pages_test.go` is the only test that names a demo page, which is why it
+   lives in the app's own directory and goes out with them. Every other test
+   reads `routes.Table` and keeps working against whatever pages replace them.
+   `doc.go` stays: it holds the package comment, so the package still compiles
+   between deleting the last demo page and writing the first real one.
 
    `status.go` is worth reading before deleting it. It is the worked example of
    calling an endpoint without breaking the static export, and the first real

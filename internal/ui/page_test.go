@@ -5,14 +5,22 @@ import (
 	"testing"
 
 	"webui/internal/routes"
-	"webui/internal/ui/pages"
+
+	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
+// The demo pages are deleted by every app built from this template, so these
+// tests name no page type. They read the route table and compare against what
+// Route.New builds, which keeps them meaningful against any set of pages.
 func TestNewPageBuildsRouteContent(t *testing.T) {
-	page := newPageFor(t, "/counter")
+	// Every route, not just the first: a wrapper that ignored the route and
+	// always built the same component would still satisfy one of them.
+	for _, route := range routes.Table {
+		page := newPageFor(t, route.Path)
 
-	if _, ok := page.content.(*pages.Counter); !ok {
-		t.Fatalf("content = %T, want *pages.Counter", page.content)
+		if got, want := typeOf(page.content), typeOf(route.New()); got != want {
+			t.Errorf("content for %q = %v, want %v", route.Path, got, want)
+		}
 	}
 }
 
@@ -24,8 +32,13 @@ func TestNewPageBuildsRouteContent(t *testing.T) {
 // then calls OnUpdate. If Path stops being exported, nothing is copied, the old
 // content stays on screen, and only the URL changes.
 func TestPageRebuildsContentWhenReused(t *testing.T) {
-	mounted := newPageFor(t, "/counter")
-	next := newPageFor(t, "/about")
+	from, to, ok := routesWithDifferentComponents()
+	if !ok {
+		t.Skip("no two routes build different components, so a stale one cannot be seen")
+	}
+
+	mounted := newPageFor(t, from.Path)
+	next := newPageFor(t, to.Path)
 
 	if !copyExportedFields(mounted, next) {
 		t.Fatal("navigating between two routes copied no field onto the mounted page; " +
@@ -33,8 +46,8 @@ func TestPageRebuildsContentWhenReused(t *testing.T) {
 	}
 	mounted.rebuild()
 
-	if _, ok := mounted.content.(*pages.About); !ok {
-		t.Fatalf("content after reuse = %T, want *pages.About", mounted.content)
+	if got, want := typeOf(mounted.content), typeOf(to.New()); got != want {
+		t.Fatalf("content after reuse = %v, want %v", got, want)
 	}
 }
 
@@ -59,6 +72,27 @@ func newPageFor(t *testing.T, path string) *Page {
 		t.Fatalf("NewPage(%q) did not return a *Page", path)
 	}
 	return page
+}
+
+// typeOf names a component's concrete type, which is what the reuse step above
+// is really being checked against.
+func typeOf(component app.Composer) reflect.Type {
+	return reflect.TypeOf(component)
+}
+
+// routesWithDifferentComponents returns two table entries whose components are
+// of different types. A page left over from the previous route is only visible
+// when the two differ, so a table that cannot supply such a pair cannot exhibit
+// the bug either.
+func routesWithDifferentComponents() (from, to routes.Route, ok bool) {
+	for i, first := range routes.Table {
+		for _, second := range routes.Table[i+1:] {
+			if typeOf(first.New()) != typeOf(second.New()) {
+				return first, second, true
+			}
+		}
+	}
+	return routes.Route{}, routes.Route{}, false
 }
 
 // copyExportedFields mirrors what go-app does when it reuses a component: it

@@ -1,8 +1,3 @@
-// Package pages holds the application's page components.
-//
-// Pages render content only. The surrounding chrome (header, navigation,
-// footer) is added by internal/ui, which keeps pages free of any dependency on
-// the layout or the route table.
 package pages
 
 import "github.com/maxence-charriere/go-app/v11/pkg/app"

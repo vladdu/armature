@@ -27,13 +27,26 @@ func TestUnknownPathIsNotFound(t *testing.T) {
 	}
 }
 
-func TestPagesAreRenderedServerSide(t *testing.T) {
+// Named routes would tie this file to the demo pages, which every app deletes
+// on day one. It reads the table instead, so it keeps testing the template's
+// invariant against whatever pages an app puts there.
+func TestEveryPageIsRenderedServerSide(t *testing.T) {
 	handler := New(Config{Mode: ModeWeb})
 
-	body := get(t, handler, "/about")
-	if !strings.Contains(body, "About") {
-		t.Error("the pre-rendered /about page does not contain its own content")
+	for _, r := range routes.Table {
+		if content := mainContent(t, get(t, handler, r.Path)); strings.TrimSpace(content) == "" {
+			t.Errorf("%s pre-renders an empty <main>; the shell was rendered but the page was not", r.Path)
+		}
 	}
+}
+
+func TestNavigationBarLinksEveryNavRoute(t *testing.T) {
+	if len(routes.Table) == 0 {
+		t.Skip("the route table is empty; TestTableServesRoot is the failure to read")
+	}
+	// The shell is the same on every page, so one of them answers for all.
+	body := get(t, New(Config{Mode: ModeWeb}), routes.Table[0].Path)
+
 	for _, r := range routes.Table {
 		if r.Nav && !strings.Contains(body, `href="`+r.Path+`"`) {
 			t.Errorf("the navigation bar is missing a link to %q", r.Path)
@@ -41,17 +54,26 @@ func TestPagesAreRenderedServerSide(t *testing.T) {
 	}
 }
 
-// The counter page exists to show both kinds of state side by side. Losing
-// either row would quietly remove the only example of the pattern.
-func TestCounterPageShowsBothKindsOfState(t *testing.T) {
-	handler := New(Config{Mode: ModeWeb})
+// mainContent returns what ui.Shell wrapped in <main>, which is the page's own
+// output. Everything else on the page comes from the route table and looks the
+// same whether or not the page rendered anything.
+func mainContent(t *testing.T, body string) string {
+	t.Helper()
 
-	body := get(t, handler, "/counter")
-	for _, want := range []string{"In memory", "Persisted"} {
-		if !strings.Contains(body, want) {
-			t.Errorf("the counter page no longer shows the %q counter", want)
-		}
+	_, afterTag, ok := strings.Cut(body, "<main")
+	if !ok {
+		t.Fatal("the pre-rendered page has no <main> element")
 	}
+	// Past the element's attributes to the content itself.
+	_, content, ok := strings.Cut(afterTag, ">")
+	if !ok {
+		t.Fatal("the <main> element is unterminated")
+	}
+	content, _, ok = strings.Cut(content, "</main>")
+	if !ok {
+		t.Fatal("the <main> element is never closed")
+	}
+	return content
 }
 
 func TestServesTheManifest(t *testing.T) {
