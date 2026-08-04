@@ -16,8 +16,8 @@ func (a *About) Render() app.UI {
 		app.Dl().
 			Class("mt-8 max-w-2xl divide-y divide-slate-200 dark:divide-slate-800").
 			Body(
-				aboutRow("UI", "go-app v11 — declarative components compiled to WebAssembly"),
-				aboutRow("Desktop", "glaze — pure-Go WebView bindings, no CGo"),
+				aboutRow("UI", "go-app v11: declarative components compiled to WebAssembly"),
+				aboutRow("Desktop", "glaze: pure-Go WebView bindings, no CGo"),
 				aboutRow("Styling", "Tailwind CSS v4 via the standalone CLI"),
 				aboutRow("Builds", "just"),
 			),

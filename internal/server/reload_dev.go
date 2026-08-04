@@ -18,7 +18,7 @@ func init() { extras = append(extras, registerBuildID) }
 //
 // A poll rather than a stream: the interesting event is the server going away
 // and coming back, and browsers do not reliably re-establish an EventSource
-// whose reconnect is refused — which is exactly what a restart looks like.
+// whose reconnect is refused, which is exactly what a restart looks like.
 func registerBuildID(mux *http.ServeMux, _ Config) {
 	mux.HandleFunc("GET /api/build", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")

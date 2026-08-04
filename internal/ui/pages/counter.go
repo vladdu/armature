@@ -24,8 +24,8 @@ type Counter struct {
 }
 
 func (c *Counter) OnMount(ctx app.Context) {
-	// ObserveState reads the current value into saved — falling back to local
-	// storage when the store is cold, which is what happens after a reload —
+	// ObserveState reads the current value into saved, falling back to local
+	// storage when the store is cold, which is what happens after a reload,
 	// and keeps it current if anything else changes it.
 	ctx.ObserveState(savedCountKey, &c.saved)
 }

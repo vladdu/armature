@@ -21,7 +21,7 @@ just run     # http://localhost:8000
 ```
 
 Requirements: Go 1.24+, `just`, and a system WebView for the desktop target
-(WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux — on Debian and
+(WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux; on Debian and
 Ubuntu, `apt install libwebkit2gtk-4.1-0`).
 
 ## Commands
@@ -32,7 +32,7 @@ just run            # web + PWA
 just run-desktop    # native window
 just phone          # public HTTPS URL, to install the PWA on a phone
 just test           # the suite, once per build tag combination
-just check          # format, vet, test and build every target — what CI runs
+just check          # format, vet, test and build every target (what CI runs)
 just static         # export to static files that need no server
 just serve-static   # serve that export, to prove it runs serverless
 just build-all      # cross-compile web and desktop for every platform
@@ -40,7 +40,7 @@ just build-all      # cross-compile web and desktop for every platform
 
 ## Adding a page
 
-1. Add a component to `internal/ui/pages/`. It renders content only — the
+1. Add a component to `internal/ui/pages/`. It renders content only; the
    header, nav and footer are added for it.
 2. Add one line to `Table` in `internal/routes/routes.go`.
 
@@ -55,7 +55,7 @@ instead of copying it.
 
 ## Mobile
 
-Mobile is the PWA — install it to an Android or iOS home screen and it runs
+Mobile is the PWA: install it to an Android or iOS home screen and it runs
 standalone and offline. There is no native wrapper here, but the app is shaped
 so that adding one is packaging rather than a rewrite: `just static` exports it
 to files that run with no Go process at all, which is exactly what a
@@ -65,7 +65,7 @@ compares when the only goal is a Google Play listing, what Play requires either
 way, and what is left to do.
 
 To try it on a real phone, run `just phone`. It serves the app on a temporary
-public `https://….trycloudflare.com` URL — open that on the device and install
+public `https://….trycloudflare.com` URL. Open that on the device and install
 it from the browser menu, or from Share → Add to Home Screen on iOS, which never
 prompts by itself. HTTPS is what makes the test meaningful: over plain `http://`
 the browser registers no service worker, so there is no install and no offline
@@ -100,3 +100,12 @@ Clone it, rewrite `internal/meta/meta.go` and the `name` variable in the
 be merged in. [TEMPLATE.md](TEMPLATE.md) has the full procedure, the map of
 which files belong to the template and which to the app, and the workflow for
 pushing a discovery back up.
+
+[AGENTS.md](AGENTS.md) states the conventions an AI agent needs to work here
+without breaking that arrangement.
+
+## Licence
+
+[MIT-0](LICENSE): MIT without the attribution clause, so an app built from this
+skeleton owes nothing. There is no notice to preserve and no licence file it has
+to keep. Replace `LICENSE` with the app's own terms, or delete it.

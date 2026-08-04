@@ -1,0 +1,19 @@
+{
+  // Without this, gopls analyses only the default build and reports
+  // "No packages found for open file" on every tag-gated file: the desktop
+  // host, the /api/quit route, the dev reload. That is six files, including
+  // the largest one in cmd/.
+  //
+  // The tags are pairwise exclusive, so no setting makes every file resolve at
+  // once: enabling desktop and dev hides their !desktop and !dev counterparts,
+  // which are cmd/desktop/main_untagged.go, cmd/wasm/reload_prod.go and
+  // internal/server/quit_web_test.go. Three small files unresolved beats six
+  // substantial ones, so this is the better default rather than a fix.
+  //
+  // Do not set -tags through GOFLAGS to avoid the trade-off. That would apply
+  // to `go build` too, and `just run` would silently start compiling the
+  // desktop and dev code into the web binary.
+  "gopls": {
+    "build.buildFlags": ["-tags=desktop,dev"]
+  }
+}

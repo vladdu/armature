@@ -25,8 +25,8 @@ git push -u origin main
 
 Then:
 
-1. Edit `internal/meta/meta.go` — name, description, colours.
-2. Edit `name :=` at the top of the `Justfile` — the binary name prefix.
+1. Edit `internal/meta/meta.go`: name, description, colours.
+2. Edit `name :=` at the top of the `Justfile`: the binary name prefix.
 3. Replace `web/icon.png`, `web/icon-512.png`, `web/icon-maskable.png`.
    Keep the filenames; the paths are wired into `server.AppHandler`.
    See the icon note in `docs/design.md` for why the maskable one is padded the
@@ -35,8 +35,12 @@ Then:
    entries in `routes.Table`. They are documentation, not a starting point.
    `internal/ui/page_test.go` names `pages.Counter` and `pages.About`; point it
    at whatever replaces them.
-5. Rewrite `README.md` for the app. Leave `docs/design.md` and this file alone —
+5. Rewrite `README.md` for the app. Leave `docs/design.md` and this file alone;
    they describe the template, and the template will keep updating them.
+6. Replace `LICENSE` with the app's own terms, or delete it. The template's
+   MIT-0 asks nothing of you; see below.
+7. Add the app's own conventions under the **App-specific** heading at the end of
+   `AGENTS.md`, and leave the rest of that file to the template.
 
 The module path stays `webui` in every app. It is never published and never
 imported by anything outside its own repo, so renaming it buys nothing and costs
@@ -45,7 +49,7 @@ a conflict in all eleven files that import it, forever.
 ## Who owns what
 
 **Template-owned.** Do not edit these in an app. If an app needs a change here,
-make it in the template and merge it down — see below.
+make it in the template and merge it down; see below.
 
 ```
 cmd/                     all four hosts
@@ -55,8 +59,11 @@ internal/ui/page.go      the route wrapper
 internal/ui/register.go
 Justfile                 except the name variable
 .github/workflows/       CI
+.vscode/settings.json    gopls build tags
 docs/design.md
 TEMPLATE.md
+AGENTS.md                except its App-specific section
+CLAUDE.md                a one-line import of AGENTS.md
 ```
 
 **App-owned.** The template ships these once and then never touches them again,
@@ -68,6 +75,7 @@ internal/ui/pages/       the app's pages
 web/input.css            theme tokens
 web/icon*.png
 README.md
+LICENSE                  see below
 ```
 
 **Shared, and the one place conflicts are expected.**
@@ -91,7 +99,7 @@ just check
 
 `just check` is the contract. It checks formatting, runs `go vet` and the test
 suite under all three build-tag combinations, and builds all four targets, and
-the tests cover the template's own invariants — that every route in the table is
+the tests cover the template's own invariants: that every route in the table is
 served, that the exit button follows `MODE`, that `/api/quit` exists only in
 desktop builds, that `Page.Path` stays exported. A merge that passes it has not
 broken the skeleton. A merge that fails it tells you exactly which invariant the
@@ -100,6 +108,24 @@ app drifted away from.
 Do this often. Merging six months of template changes at once is a different
 job from merging one.
 
+## Licence
+
+The template is [MIT-0](LICENSE), MIT with the attribution clause removed.
+
+That is the whole point of the choice. Under plain MIT every app built from this
+skeleton would have to carry the template's copyright notice forever, which is a
+strange obligation to impose on code whose purpose is to be taken and made
+someone else's. MIT-0 removes it: **a derived app owes nothing.** No notice to
+preserve, no `LICENSE` file it is required to keep.
+
+So an app should simply replace `LICENSE` with whatever terms it wants, or
+delete it if the app is private. Nothing here constrains that choice, and no
+attribution to this repo is needed in either case.
+
+The reverse direction is worth stating too: code merged *back up* into the
+template becomes MIT-0, so do not push anything up that cannot be given away on
+those terms.
+
 ## CI
 
 `.github/workflows/check.yml` runs the same `just check` on every push to `main`
@@ -107,7 +133,7 @@ and every pull request, plus a second job that cross-compiles all twelve release
 binaries. That job exists because host-only builds miss exactly the breakage a
 syscall or a signal introduces, and the repo advertises six platforms.
 
-The workflow deliberately contains no build knowledge of its own — it installs
+The workflow deliberately contains no build knowledge of its own. It installs
 Go and `just` and then runs one recipe. Anything CI knows that the Justfile does
 not is a way for the two to drift, and a green run that does not mean a clean
 merge is worse than no CI.
@@ -134,7 +160,7 @@ When something is learned in an app that belongs in the skeleton:
    checked against a deliberately broken version of the code it covers; keep
    that true, or `just check` stops meaning anything.
 3. Record the reasoning in `docs/design.md`. The numbered decisions there are
-   the point of the template — the code can be re-derived, the reasons cannot.
+   the point of the template: the code can be re-derived, the reasons cannot.
 4. `just check`, commit, tag.
 5. Merge into each app.
 
@@ -147,6 +173,6 @@ wanted.
 - **Extracting a library.** If `internal/server` and `internal/ui` start changing
   often enough that merging them is a chore, publish them as a real Go module
   and let apps take versions of them with `go get`. Do not do this pre-emptively:
-  most of what this template is worth — the Justfile, the build tags, the dev
-  reload loop, the Tailwind pipeline, the icon geometry — cannot live in a Go
+  most of what this template is worth (the Justfile, the build tags, the dev
+  reload loop, the Tailwind pipeline, the icon geometry) cannot live in a Go
   module, so the merge path is needed either way.

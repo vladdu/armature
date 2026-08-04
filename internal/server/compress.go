@@ -12,7 +12,7 @@ import (
 // go-app's loader draws its progress bar from the WASM response's length. Once
 // the body is gzipped, Content-Length describes the compressed stream instead,
 // and the bar would run to several hundred percent. app.Handler reads the size
-// from this header instead — that is what WasmContentLengthHeader is for.
+// from this header instead; that is what WasmContentLengthHeader is for.
 const uncompressedLengthHeader = "X-Uncompressed-Content-Length"
 
 // compress gzips responses for clients that accept it.

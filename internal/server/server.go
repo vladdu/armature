@@ -34,7 +34,7 @@ type Config struct {
 
 	// Version identifies the build to the service worker. When empty it falls
 	// back to the commit the binary was built from; see buildVersion. Only when
-	// that is empty too — under `go run`, so in development — does go-app
+	// that is empty too (under `go run`, so in development) does go-app
 	// generate one per process, which forces an update on every restart.
 	//
 	// Getting this wrong is expensive rather than merely untidy: a version that

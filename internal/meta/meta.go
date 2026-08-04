@@ -1,4 +1,4 @@
-// Package meta holds the application's identity — the name, description and
+// Package meta holds the application's identity: the name, description and
 // colours that distinguish one app from another.
 //
 // It is the file a new app rewrites first, and the file the template never
