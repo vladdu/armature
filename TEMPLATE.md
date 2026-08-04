@@ -54,6 +54,7 @@ internal/ui/shell.go     the chrome
 internal/ui/page.go      the route wrapper
 internal/ui/register.go
 Justfile                 except the name variable
+.github/workflows/       CI
 docs/design.md
 TEMPLATE.md
 ```
@@ -88,16 +89,41 @@ git merge template/main
 just check
 ```
 
-`just check` is the contract. It runs `go vet` and the test suite under all
-three build-tag combinations and builds all four targets, and the tests cover
-the template's own invariants — that every route in the table is served, that
-the exit button follows `MODE`, that `/api/quit` exists only in desktop builds,
-that `Page.Path` stays exported. A merge that passes it has not broken the
-skeleton. A merge that fails it tells you exactly which invariant the app
-drifted away from.
+`just check` is the contract. It checks formatting, runs `go vet` and the test
+suite under all three build-tag combinations, and builds all four targets, and
+the tests cover the template's own invariants — that every route in the table is
+served, that the exit button follows `MODE`, that `/api/quit` exists only in
+desktop builds, that `Page.Path` stays exported. A merge that passes it has not
+broken the skeleton. A merge that fails it tells you exactly which invariant the
+app drifted away from.
 
 Do this often. Merging six months of template changes at once is a different
 job from merging one.
+
+## CI
+
+`.github/workflows/check.yml` runs the same `just check` on every push to `main`
+and every pull request, plus a second job that cross-compiles all twelve release
+binaries. That job exists because host-only builds miss exactly the breakage a
+syscall or a signal introduces, and the repo advertises six platforms.
+
+The workflow deliberately contains no build knowledge of its own — it installs
+Go and `just` and then runs one recipe. Anything CI knows that the Justfile does
+not is a way for the two to drift, and a green run that does not mean a clean
+merge is worse than no CI.
+
+An app derived from this template inherits the workflow and should keep it: it
+is what tells you a template merge landed cleanly. Two things worth doing per
+app once the repo exists:
+
+- Add the status badge to the app's `README.md`. It needs the repo slug, so the
+  template cannot ship it.
+- Consider requiring the `check` job in branch protection, so a red merge cannot
+  reach `main`.
+
+The actions are pinned to major tags, which is the usual trade of convenience
+against reproducibility. Pin them to commit SHAs instead if you want the stricter
+supply-chain posture.
 
 ## Sending a discovery back up
 
@@ -118,9 +144,6 @@ wanted.
 
 ## Later
 
-- **CI.** This repo has no remote yet, so there is no workflow file. Once it has
-  a host, run `just check` on every push to the template. An update that reaches
-  the apps broken costs more than one that never leaves.
 - **Extracting a library.** If `internal/server` and `internal/ui` start changing
   often enough that merging them is a chore, publish them as a real Go module
   and let apps take versions of them with `go get`. Do not do this pre-emptively:

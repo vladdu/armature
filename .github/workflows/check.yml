@@ -1,0 +1,61 @@
+name: check
+
+# This is what makes the template's update story a guarantee rather than a
+# convention: an app merges from the template and runs `just check`, so the
+# template must never ship a commit that fails it. See TEMPLATE.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref makes an in-progress run irrelevant.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: format, vet, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: extractions/setup-just@v4
+
+      # Deliberately the whole job. CI knowing more than `just check` does is
+      # how the two drift apart, and then a green run stops meaning a clean
+      # merge. A checkout needs no other tooling: `check` builds no CSS and no
+      # wasm artifact, so the Tailwind CLI is not involved.
+      - run: just check
+
+  cross:
+    name: cross-compile every target
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: extractions/setup-just@v4
+
+      # build-all does compile the CSS, so this job downloads the Tailwind CLI
+      # into ./bin. Cache it rather than fetching ~100 MB on every run.
+      - uses: actions/cache@v6
+        with:
+          path: bin
+          key: bin-${{ runner.os }}-${{ hashFiles('Justfile') }}
+
+      # The repo advertises six platforms and two targets. Nothing else here
+      # compiles for Windows or macOS, and host-only builds miss exactly the
+      # kind of breakage a syscall or a signal introduces.
+      - run: just build-all

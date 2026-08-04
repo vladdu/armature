@@ -198,8 +198,19 @@ vet:
 fmt:
     gofmt -l -w cmd internal
 
+# Fail if anything is unformatted, rather than reformatting it.
+fmt-check:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    unformatted="$(gofmt -l cmd internal)"
+    if [ -n "${unformatted}" ]; then
+      echo "not gofmt'd (run \`just fmt\`):" >&2
+      echo "${unformatted}" >&2
+      exit 1
+    fi
+
 # Build every target without running anything.
-check: vet test
+check: fmt-check vet test
     go build ./...
     go build -o /dev/null ./cmd/static
     go build -tags desktop -o /dev/null ./cmd/desktop

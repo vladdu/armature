@@ -32,7 +32,7 @@ just run            # web + PWA
 just run-desktop    # native window
 just phone          # public HTTPS URL, to install the PWA on a phone
 just test           # the suite, once per build tag combination
-just check          # vet, test and build every target
+just check          # format, vet, test and build every target — what CI runs
 just static         # export to static files that need no server
 just serve-static   # serve that export, to prove it runs serverless
 just build-all      # cross-compile web and desktop for every platform
