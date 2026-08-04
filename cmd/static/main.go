@@ -19,8 +19,16 @@ import (
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
+// webDir is where the assets below are read from. It is the repo's web/
+// directory; the tests point it at a fixture instead, so they do not need a
+// wasm build to run.
+const webDir = "web"
+
 // assets are copied into the export next to the generated HTML. app.wasm and
 // app.css are build outputs; the icons are committed.
+//
+// Adding an icon means adding it here as well. That is the one place an app
+// edits a template-owned file, and TEMPLATE.md says so.
 var assets = []string{
 	"app.wasm",
 	"app.css",
@@ -35,13 +43,13 @@ func main() {
 	version := flag.String("version", "", "build version reported to the service worker")
 	flag.Parse()
 
-	if err := generate(*out, *version); err != nil {
+	if err := generate(*out, webDir, *version); err != nil {
 		log.Fatalf("static export: %v", err)
 	}
 	fmt.Printf("exported %d pages to %s\n", len(routes.Paths()), *out)
 }
 
-func generate(out, version string) error {
+func generate(out, web, version string) error {
 	if err := os.MkdirAll(filepath.Join(out, "web"), 0o755); err != nil {
 		return err
 	}
@@ -55,7 +63,7 @@ func generate(out, version string) error {
 	}
 
 	for _, name := range assets {
-		src := filepath.Join("web", name)
+		src := filepath.Join(web, name)
 		if err := copyFile(src, filepath.Join(out, "web", name)); err != nil {
 			return fmt.Errorf("copying %s: %w", src, err)
 		}

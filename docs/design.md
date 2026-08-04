@@ -165,7 +165,8 @@ reload with `counter/saved` present in local storage.
 
 Mobile ships as the PWA. There is no native wrapper in the repo, and the point
 of this section is that adding one later should be packaging work, not a
-rewrite.
+rewrite. `cmd/static` has its own tests, because nothing else in the repo runs
+it and a build that only compiles proves nothing about what it writes.
 
 **Why Capacitor, when the time comes.** Of the four ways to wrap a web app,
 Capacitor gives by far the best access to the device: camera, filesystem, push,
@@ -245,6 +246,16 @@ The invariant it protects: **page rendering must not depend on a server
 endpoint.** The endpoints are `/api/quit` and `/api/build`, both build-tag
 gated, and `/api/status`, which is not. None of them is involved in rendering;
 section 13 covers the page that calls the last one and still draws without it.
+
+Two things about `GenerateStaticWebsite` that only reading its source or
+breaking it reveals. It takes the pages to export as a variadic argument, but it
+also walks go-app's global route registry, which `ui.Register` has already
+filled by the time `AppHandler` returns. Either source alone produces the whole
+site, so truncating one of them changes nothing: the belt and the braces really
+are both there. And a path it does not recognise still produces a file, holding
+the not-found component rather than the page. That file is neither empty nor
+visibly wrong, which is why the export test looks for the `<main>` element
+`ui.Shell` emits rather than for a non-zero size.
 
 **Known limit of the export.** Its entry point is `/`. The generated
 `counter.html` and `about.html` pre-render correctly for crawlers, but opening
@@ -479,8 +490,15 @@ build's otherwise, that `serve` completes a request that was already in flight
 when the signal arrived, that the security headers are served and survive
 compression, that the policy allows wasm instantiation and names no external
 host, that a release build does not carry the dev build's `'unsafe-eval'`, that
-`/api/status` reports the same version the service worker is keyed to, and that
-the status page pre-renders without the endpoint answering.
+`/api/status` reports the same version the service worker is keyed to, that
+`just static` exports every route with its shell around it and every asset
+beside it, and that the status page pre-renders without the endpoint answering.
+
+Which of those belong to the template and which to the app follows the ownership
+split in TEMPLATE.md. Template-owned tests read `routes.Table` and name no page,
+so they keep working after an app deletes the demo pages; the two that describe
+the demo pages themselves live in `internal/ui/pages/pages_test.go` and are
+deleted along with them.
 
 `TestServeLetsInFlightRequestsFinishAfterCancel` waits for the listener to stop
 accepting before it releases the handler. Releasing earlier lets the response
