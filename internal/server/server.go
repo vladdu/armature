@@ -32,9 +32,13 @@ type Config struct {
 	// Quit stops the host. Set by the desktop host, nil elsewhere.
 	Quit func()
 
-	// Version identifies the build to the service worker. When empty, go-app
-	// generates one per process, which forces an update on every restart —
-	// convenient in development, wrong in production.
+	// Version identifies the build to the service worker. When empty it falls
+	// back to the commit the binary was built from; see buildVersion. Only when
+	// that is empty too — under `go run`, so in development — does go-app
+	// generate one per process, which forces an update on every restart.
+	//
+	// Getting this wrong is expensive rather than merely untidy: a version that
+	// changes on every restart re-downloads app.wasm, which is around 12 MiB.
 	Version string
 }
 
@@ -66,6 +70,9 @@ func New(cfg Config) http.Handler {
 func AppHandler(cfg Config) *app.Handler {
 	if cfg.Mode == "" {
 		cfg.Mode = ModeWeb
+	}
+	if cfg.Version == "" {
+		cfg.Version = buildVersion()
 	}
 	ui.Register()
 

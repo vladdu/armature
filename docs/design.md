@@ -327,6 +327,41 @@ the Justfile.
 Icon *paths* deliberately stayed in `server.AppHandler`: an app replaces the PNG
 files, not their names.
 
+### 11. Running it as a server
+
+Two things the web host needs that the desktop host already had.
+
+**The service worker's version comes from the commit.** `Config.Version` is what
+go-app hashes into the worker's cache name. Left empty, go-app mints a fresh one
+per process, so every restart invalidates the cache and every returning client
+re-downloads `app.wasm` — about 12 MiB. Nothing set it, so every binary
+`just build-all` produced had that behaviour.
+
+It needs no ldflags. The Go toolchain already stamps `vcs.revision` into
+anything built with `go build`, `-trimpath` and cross-compilation included, so
+`buildVersion` reads it back through `debug.ReadBuildInfo` and `AppHandler` uses
+it whenever the host passed nothing. A dirty tree gets a `-dirty` suffix: two
+dirty builds still collide, but a release then cannot claim to be a commit it
+is not.
+
+`go run` stamps nothing, and that is the part that makes this safe rather than
+merely convenient — `just dev` keeps its per-process version and its
+rebuild-and-reload loop, without a special case. `go test` stamps nothing
+either, which is why `buildVersion` is a var: with a plain function the fallback
+would be untestable, and the first version of the test passed against code with
+the fallback deleted.
+
+**SIGTERM finishes the request it is holding.** `cmd/web` called
+`http.ListenAndServe` and died on the first signal, mid-response, while
+`cmd/desktop` had done a bounded `Shutdown` from the start. The web host now
+takes a listener the way the desktop host does, watches `os.Interrupt` and
+`syscall.SIGTERM` through `signal.NotifyContext`, and gives in-flight requests
+ten seconds to finish. Taking the listener rather than an address is also what
+makes it testable: the test binds port 0 and drives the shutdown directly.
+
+The shutdown deliberately uses a fresh context rather than the cancelled one it
+woke up on, which would make `Shutdown` return immediately and wait for nothing.
+
 ## Tests
 
 `just test` runs the suite three times — untagged, `-tags desktop`, `-tags dev` —
@@ -335,7 +370,15 @@ because the tag-gated routes only exist in their own build.
 What is covered: the route table's invariants, that every table entry is served
 and unknown paths are not, that pages are pre-rendered with a nav bar, that the
 exit button follows `Mode`, that `/api/quit` exists only in desktop builds and
-calls `Config.Quit`, and that `/api/build` exists only in dev builds.
+calls `Config.Quit`, that `/api/build` exists only in dev builds, that the
+handler prefers a host-supplied version over the build's and falls back to the
+build's otherwise, and that `serve` completes a request that was already in
+flight when the signal arrived.
+
+`TestServeLetsInFlightRequestsFinishAfterCancel` waits for the listener to stop
+accepting before it releases the handler. Releasing earlier lets the response
+win a race, and the test then passes even against `Close`, which drops in-flight
+requests — which is exactly what the first version of it did.
 
 `TestPageRebuildsContentWhenReused` deserves a note: it reproduces go-app's
 component-reuse step — copying exported settable fields onto the mounted
@@ -363,3 +406,8 @@ All of the following were run against this code, not assumed:
   the port.
 - Dev: editing a Go source file rebuilds the CSS and the WASM binary and the
   browser reloads itself onto the new build, staying on the current route.
+- Version: a `just web` binary serves `app-worker.js` with
+  `cacheName = "app-" + "<commit>-dirty"`, matching `git rev-parse HEAD` against
+  a dirty tree, and `go version -m` shows where that came from.
+- Shutdown: SIGTERM sent to that binary partway through a rate-limited download
+  of `app.wasm` let all 12,440,988 bytes arrive, exited 0, and released the port.
