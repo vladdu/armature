@@ -7,7 +7,7 @@ go 1.26.5
 
 require (
 	github.com/crgimenes/glaze v0.0.47
-	github.com/maxence-charriere/go-app/v11 v11.0.4
+	github.com/maxence-charriere/go-app/v11 v11.0.5
 )
 
 require (
